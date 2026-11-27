@@ -22,7 +22,6 @@
     --border: #e2e8f0;
     --success: #16a34a;
     --danger: #dc2626;
-    --radius: 12px;
   }
 
   * {
@@ -35,34 +34,35 @@
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    padding-bottom: 56px;
+    font-size: 14px;
+    padding-bottom: 44px;
   }
 
   /* HEADER */
   header {
     background: linear-gradient(135deg, var(--primary), var(--primary-light));
     color: #fff;
-    padding: 12px 14px;
+    padding: 12px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 10px;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
   }
 
-  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 240px; }
+  .brand { display: flex; align-items: center; gap: 11px; }
 
   .logo-box {
     width: 54px;
     height: 54px;
     background: #ffffff;
-    border-radius: var(--radius);
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.55);
+    border: 2px solid rgba(255, 255, 255, 0.5);
     flex-shrink: 0;
   }
 
@@ -73,13 +73,12 @@
 
   .logo-box img { width: 100%; height: 100%; object-fit: contain; padding: 3px; }
   .logo-svg { width: 100%; height: 100%; display: block; padding: 3px; }
-  .brand-text { min-width: 0; }
-  .brand-text h1 { margin: 0; font-size: 1.08rem; letter-spacing: -0.2px; line-height: 1.2; }
-  .brand-text p { margin: 2px 0 0; font-size: 0.78rem; opacity: 0.92; }
+  .brand-text h1 { margin: 0; font-size: 1.12rem; letter-spacing: -0.2px; }
+  .brand-text p { margin: 2px 0 0; font-size: 0.8rem; opacity: 0.92; }
 
   .header-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
-  /* ROLE & SYNC BADGES */
+  /* VISIBILITE ROLES */
   .teacher-only { display: none !important; }
   body.teacher-mode .teacher-only { display: inline-flex !important; }
   .teacher-only-block { display: none !important; }
@@ -104,59 +103,42 @@
   .publish-bar {
     background: #fef3c7;
     border-bottom: 1px solid #fcd34d;
-    padding: 10px 14px;
+    padding: 9px 16px;
     display: none;
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px;
-    font-size: 0.85rem;
+    gap: 8px;
+    font-size: 0.84rem;
     color: #92400e;
   }
   body.teacher-mode .publish-bar { display: flex; }
-
-  /* INSTALL BANNER */
-  .install-tip {
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
-    color: #1e3a8a;
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 0.82rem;
-    margin-bottom: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
 
   /* NAVIGATION */
   nav {
     display: flex;
     background: #fff;
     border-bottom: 1px solid var(--border);
-    padding: 0 8px;
+    padding: 0 10px;
     gap: 4px;
     position: sticky;
     top: 0;
     z-index: 50;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    overflow-x: auto;
   }
 
   .tab-btn {
-    flex: 1;
-    padding: 13px 10px;
+    padding: 12px 14px;
     border: none;
     background: none;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     font-weight: 700;
     color: var(--muted);
     cursor: pointer;
     border-bottom: 3px solid transparent;
     transition: color 0.15s, border-color 0.15s;
-    text-align: center;
-    min-height: 46px;
+    white-space: nowrap;
   }
   .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
 
@@ -167,7 +149,7 @@
 
   .card {
     background: var(--card);
-    border-radius: var(--radius);
+    border-radius: 10px;
     padding: 14px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
     border: 1px solid var(--border);
@@ -177,16 +159,11 @@
   /* CONTROLS & BUTTONS */
   .toolbar {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  @media (min-width: 768px) {
-    .toolbar {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
   }
 
   .filters {
@@ -200,37 +177,30 @@
     .filters { width: auto; }
   }
 
-  .filters > input,
-  .filters > select {
-    flex: 1 1 150px;
-    min-width: 0;
-  }
-
   input[type="text"], input[type="date"], input[type="password"], input[type="url"], select {
-    padding: 10px 12px;
+    padding: 8px 10px;
     border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 0.95rem;
+    border-radius: 7px;
+    font-size: 0.88rem;
     background: #fff;
-    min-height: 44px;
+    min-height: 38px;
   }
 
   .btn {
-    padding: 10px 13px;
-    border-radius: 8px;
+    padding: 8px 12px;
+    border-radius: 7px;
     border: none;
     font-weight: 700;
     cursor: pointer;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    transition: opacity 0.15s, background-color 0.15s;
-    min-height: 42px;
+    gap: 5px;
+    transition: background-color 0.15s, opacity 0.15s;
+    min-height: 36px;
     text-decoration: none;
   }
-  .btn:active { transform: scale(0.98); }
   .btn-primary { background: var(--primary-light); color: #fff; }
   .btn-primary:hover { background: var(--primary); }
   .btn-success { background: var(--success); color: #fff; }
@@ -238,31 +208,30 @@
   .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
   .btn-outline:hover { background: #f8fafc; }
   .btn-glass { background: rgba(255, 255, 255, 0.18); color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); }
-  .btn-sm { padding: 7px 10px; font-size: 0.8rem; min-height: 36px; }
+  .btn-sm { padding: 6px 10px; font-size: 0.78rem; min-height: 32px; }
 
   /* STATS FILTRABLES */
   .stats-bar {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
   .stat-box {
     background: #f8fafc;
     border: 2px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 6px;
+    border-radius: 8px;
+    padding: 8px 6px;
     text-align: center;
     cursor: pointer;
     transition: border-color 0.15s, background-color 0.15s;
     user-select: none;
-    min-height: 62px;
   }
   .stat-box.active-all { border-color: var(--primary-light); background: #eff6ff; }
   .stat-box.active-present { border-color: var(--success); background: #f0fdf4; }
   .stat-box.active-absent { border-color: var(--danger); background: #fef2f2; }
-  .stat-num { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+  .stat-num { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
   .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
 
   .active-filter-banner {
@@ -271,10 +240,10 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 8px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    margin-bottom: 14px;
-    font-size: 0.86rem;
+    padding: 8px 12px;
+    border-radius: 7px;
+    margin-bottom: 12px;
+    font-size: 0.84rem;
     font-weight: 600;
     background: #dcfce7;
     color: #166534;
@@ -291,28 +260,18 @@
     border-color: #bfdbfe;
   }
 
-  /* TABLE APPEL & MOBILE CARDS */
-  .table-wrap { width: 100%; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
-  th { background: #f8fafc; font-size: 0.78rem; text-transform: uppercase; color: var(--muted); position: sticky; top: 46px; z-index: 10; }
-
-  .reg-pill {
-    display: inline-block;
-    padding: 2px 7px;
-    border-radius: 999px;
-    font-size: 0.72rem;
-    font-weight: 700;
-    background: #fef3c7;
-    color: #92400e;
-    margin-left: 6px;
-  }
+  /* TABLE APPEL SOBRE ET LISIBLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 8px 9px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { background: #f8fafc; font-size: 0.75rem; text-transform: uppercase; color: var(--muted); }
+  tbody tr:hover { background: #f8fafc; }
 
   .badge-cat {
     display: inline-block;
-    padding: 3px 9px;
+    padding: 2px 8px;
     border-radius: 999px;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 700;
     background: #e0e7ff;
     color: var(--primary);
@@ -320,9 +279,9 @@
 
   .status-pill {
     display: inline-block;
-    padding: 5px 11px;
+    padding: 3px 9px;
     border-radius: 999px;
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     font-weight: 700;
     white-space: nowrap;
   }
@@ -331,55 +290,26 @@
 
   .presence-toggle {
     display: inline-flex;
-    border-radius: 8px;
+    border-radius: 7px;
     overflow: hidden;
     border: 1px solid var(--border);
   }
   .p-btn {
-    padding: 9px 13px;
+    padding: 6px 10px;
     border: none;
     cursor: pointer;
     font-weight: 700;
-    font-size: 0.84rem;
+    font-size: 0.78rem;
     background: #fff;
     color: var(--muted);
-    min-height: 40px;
   }
   .p-btn.present.active { background: var(--success); color: #fff; }
   .p-btn.absent.active { background: var(--danger); color: #fff; }
 
-  /* OPTIMISATION MOBILE POUR L'APPEL (< 640px) */
-  @media (max-width: 639px) {
-    table, thead, tbody, tr, td { display: block; width: 100%; }
-    thead { display: none; }
-    tbody tr {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-    }
-    tbody td {
-      border: none;
-      padding: 3px 0;
-    }
-    tbody td.student-identity {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    tbody td.student-action {
-      padding-top: 6px;
-      border-top: 1px dashed var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .presence-toggle { width: 100%; }
-    .p-btn { flex: 1; padding: 10px 8px; font-size: 0.88rem; }
+  @media (max-width: 600px) {
+    th, td { padding: 7px 6px; font-size: 0.82rem; }
+    .p-btn { padding: 6px 8px; font-size: 0.75rem; }
+    .btn-sm { padding: 5px 8px; font-size: 0.74rem; }
   }
 
   /* CALENDRIER */
@@ -387,19 +317,19 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
     background: #f8fafc;
     border: 1px solid var(--border);
-    padding: 10px 12px;
-    border-radius: 10px;
-    margin-bottom: 14px;
-    font-size: 0.84rem;
+    padding: 9px 12px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    font-size: 0.82rem;
   }
 
   .legend-swatch {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     border-radius: 4px;
     background: #e2e8f0;
     border: 1px solid #94a3b8;
@@ -412,14 +342,14 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
-    padding: 13px;
+    gap: 10px;
+    padding: 12px;
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: 10px;
     margin-bottom: 10px;
     background: #fff;
     border-left: 5px solid var(--primary-light);
-    scroll-margin-top: 64px;
+    scroll-margin-top: 56px;
   }
 
   .event-item.exterieur {
@@ -431,22 +361,22 @@
   .event-item.next-session {
     border: 2px solid var(--accent);
     border-left: 6px solid var(--accent);
-    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.18);
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.16);
   }
 
-  .event-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 220px; }
+  .event-left { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 210px; }
 
   .sport-icon-box {
-    width: 48px;
-    height: 48px;
-    border-radius: var(--radius);
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
     background: linear-gradient(145deg, #ffffff, #e2e8f0);
-    box-shadow: 0 3px 6px rgba(15, 23, 42, 0.1), inset 0 1px 0 #ffffff;
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.1), inset 0 1px 0 #ffffff;
     border: 1px solid #cbd5e1;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 26px;
+    font-size: 23px;
     flex-shrink: 0;
   }
 
@@ -454,10 +384,10 @@
     display: inline-block;
     background: #475569;
     color: #fff;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 6px;
+    padding: 2px 6px;
+    border-radius: 5px;
     margin-left: 6px;
   }
 
@@ -465,23 +395,26 @@
     display: inline-block;
     background: var(--accent);
     color: var(--text);
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 800;
-    padding: 2px 7px;
-    border-radius: 6px;
+    padding: 2px 6px;
+    border-radius: 5px;
     margin-left: 6px;
   }
 
-  .event-date { font-weight: 800; color: var(--primary); font-size: 0.94rem; }
-  .event-title { font-weight: 700; font-size: 0.98rem; margin: 3px 0; }
-  .event-meta { font-size: 0.84rem; color: #334155; }
-  .event-actions { display: flex; gap: 6px; flex-wrap: wrap; width: 100%; }
-  @media (min-width: 640px) {
-    .event-actions { width: auto; }
+  .event-date { font-weight: 800; color: var(--primary); font-size: 0.9rem; }
+  .event-title { font-weight: 700; font-size: 0.94rem; margin: 2px 0; }
+  .event-meta { font-size: 0.82rem; color: #334155; }
+  .event-registrations {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: #1e3a8a;
+    background: #eff6ff;
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid #dbeafe;
   }
-  @media (max-width: 639px) {
-    .event-actions .btn { flex: 1 1 auto; }
-  }
+  .event-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
   /* MODALS */
   .modal-backdrop {
@@ -498,24 +431,30 @@
 
   .modal-card {
     background: #fff;
-    border-radius: 14px;
-    padding: 20px;
+    border-radius: 12px;
+    padding: 18px;
     max-width: 440px;
     width: 100%;
     max-height: 90vh;
     overflow-y: auto;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
   }
-  .modal-card h3 { margin-top: 0; color: var(--primary); }
-  .form-group { margin-bottom: 12px; }
-  .form-group label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+  .modal-card h3 { margin-top: 0; color: var(--primary); font-size: 1.05rem; }
+  .form-group { margin-bottom: 11px; }
+  .form-group label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
   .form-group input[type="text"],
   .form-group input[type="date"],
   .form-group input[type="url"],
   .form-group input[type="file"],
   .form-group select { width: 100%; }
 
-  .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); }
+  .dob-row {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1fr;
+    gap: 6px;
+  }
+
+  .empty-state { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 0.88rem; }
 </style>
 </head>
 <body>
@@ -551,6 +490,7 @@
   <div class="header-actions">
     <span id="syncBadge" class="sync-badge">🔄 Connexion...</span>
     <span id="roleBadge" class="mode-badge">👁️ Visiteur</span>
+    <button class="btn btn-glass btn-sm" onclick="triggerInstallShortcut()">📲 Raccourci écran d'accueil</button>
     <button id="parentLoginBtn" class="btn btn-glass btn-sm" onclick="openParentLoginModal()">👨‍👩‍👧 Parents</button>
     <button id="parentLogoutBtn" class="btn btn-glass btn-sm parent-only" onclick="logoutParent()">Quitter Parents</button>
     <button class="btn btn-glass btn-sm teacher-only" onclick="exportBackup()">💾 Sauvegarder</button>
@@ -562,21 +502,17 @@
 </header>
 
 <div class="publish-bar">
-  <span><strong>☁️ Synchro Firebase active :</strong> Vos modifications sont enregistrées automatiquement. Vous pouvez aussi exporter le fichier HTML :</span>
+  <span><strong>☁️ Synchro Firebase active :</strong> Vos modifications sont enregistrées automatiquement.</span>
   <button class="btn btn-success btn-sm" onclick="publishCompleteApp()">📲 Exporter version complète (index.html)</button>
 </div>
 
 <nav>
   <button class="tab-btn active" id="tabCalBtn" onclick="switchTab('calendrier', this)">📅 Calendrier</button>
   <button class="tab-btn" id="tabAppBtn" onclick="switchTab('appel', this)">📋 Appel / Présences</button>
+  <button class="tab-btn teacher-only" id="tabStatsBtn" onclick="switchTab('statistiques', this)">📊 Statistiques</button>
 </nav>
 
 <main>
-  <div class="install-tip" id="installTip">
-    <span><strong>📱 Raccourci téléphone :</strong> ouvrez le menu du navigateur puis <em>« Ajouter à l'écran d'accueil »</em> (Android) ou <em>« Sur l'écran d'accueil »</em> (iPhone).</span>
-    <button class="btn btn-outline btn-sm" onclick="document.getElementById('installTip').style.display='none'">Masquer</button>
-  </div>
-
   <!-- SECTION CALENDRIER -->
   <section id="calendrier" class="section active">
     <div class="card teacher-only-block">
@@ -584,9 +520,9 @@
       <div class="filters">
         <input type="date" id="evDate">
         <input type="text" id="evTitle" placeholder="Activité / Compétition" style="flex:1; min-width:180px;">
-        <input type="text" id="evHoraire" placeholder="Horaires (ex: 13h15/16h30)" style="width:170px;">
-        <input type="url" id="evConvocUrl" placeholder="Lien convocation (optionnel)" style="flex:1; min-width:180px;">
-        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.88rem; cursor:pointer;">
+        <input type="text" id="evHoraire" placeholder="Horaires (ex: 13h15/16h30)" style="width:165px;">
+        <input type="url" id="evConvocUrl" placeholder="Lien convocation (optionnel)" style="flex:1; min-width:170px;">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.84rem; cursor:pointer;">
           <input type="checkbox" id="evExt"> Hors collège (gris)
         </label>
         <button class="btn btn-primary" onclick="addEvent()">+ Ajouter</button>
@@ -650,35 +586,66 @@
       <div id="studentsContainer" class="table-wrap"></div>
     </div>
   </section>
+
+  <!-- SECTION STATISTIQUES ANNUELLES (ENSEIGNANT) -->
+  <section id="statistiques" class="section">
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h3 style="margin:0;">📊 Statistiques des présents sur l'année</h3>
+          <p style="margin:3px 0 0; font-size:0.82rem; color:var(--muted);" id="statsSessionSummary">0 séance(s) pointée(s)</p>
+        </div>
+        <div class="filters">
+          <select id="statsFilterCategorie" onchange="renderStats()">
+            <option value="">Toutes les catégories</option>
+          </select>
+          <input type="text" id="statsSearchInput" placeholder="Filtrer par nom..." oninput="renderStats()">
+          <button class="btn btn-success btn-sm" onclick="exportStatsExcel()">📤 Exporter bilan</button>
+        </div>
+      </div>
+      <div id="statsContainer" class="table-wrap"></div>
+    </div>
+  </section>
 </main>
 
-<!-- MODAL CONNEXION PARENTS -->
+<!-- MODAL CONNEXION PARENTS (NOM SAISI + 3 DEROULANTS NAISSANCE) -->
 <div id="parentLoginModal" class="modal-backdrop">
   <div class="modal-card">
     <h3>👨‍👩‍👧 Connexion Parents</h3>
-    <p style="font-size:0.88rem; color:var(--muted);">Sélectionnez l'élève inscrit avec son nom entier, son prénom et sa date de naissance.</p>
+    <p style="font-size:0.84rem; color:var(--muted);">Saisissez le nom de l'élève puis sélectionnez sa date de naissance.</p>
     <div class="form-group">
-      <label for="parentNom">Nom entier de l'élève</label>
-      <select id="parentNom" onchange="onParentNomChange()">
-        <option value="">-- Choisir un nom --</option>
-      </select>
+      <label for="parentNomInput">Nom de l'élève</label>
+      <input type="text" id="parentNomInput" placeholder="Ex : DUPONT" autocomplete="family-name" onkeydown="if(event.key==='Enter') checkParentLogin()">
     </div>
     <div class="form-group">
-      <label for="parentPrenom">Prénom de l'élève</label>
-      <select id="parentPrenom" onchange="onParentPrenomChange()">
-        <option value="">-- Choisir un prénom --</option>
-      </select>
+      <label>Date de naissance (Jour / Mois / Année)</label>
+      <div class="dob-row">
+        <select id="parentDobDay" aria-label="Jour de naissance"></select>
+        <select id="parentDobMonth" aria-label="Mois de naissance"></select>
+        <select id="parentDobYear" aria-label="Année de naissance"></select>
+      </div>
     </div>
-    <div class="form-group">
-      <label for="parentDob">Date de naissance</label>
-      <select id="parentDob">
-        <option value="">-- Choisir la date de naissance --</option>
-      </select>
-    </div>
-    <p id="parentLoginError" style="color:var(--danger); font-size:0.84rem; margin:0 0 12px; display:none;"></p>
+    <p id="parentLoginError" style="color:var(--danger); font-size:0.82rem; margin:0 0 10px; display:none;"></p>
     <div style="display:flex; justify-content:flex-end; gap:8px;">
       <button class="btn btn-outline" onclick="closeParentLoginModal()">Annuler</button>
-      <button class="btn btn-primary" onclick="checkParentLogin()">Valider</button>
+      <button class="btn btn-primary" onclick="checkParentLogin()">Se connecter</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AIDE RACCOURCI ECRAN D'ACCUEIL -->
+<div id="installModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h3>📲 Ajouter sur l'écran d'accueil</h3>
+    <p style="font-size:0.86rem; color:var(--text); line-height:1.45;">
+      Pour créer un raccourci direct de l'application sur votre téléphone :
+    </p>
+    <ul style="font-size:0.84rem; color:#334155; padding-left:18px; line-height:1.5;">
+      <li><strong>Android (Chrome) :</strong> appuyez sur les <strong>3 points ⋮</strong> en haut à droite puis sélectionnez <em>« Installer l'application »</em> ou <em>« Ajouter à l'écran d'accueil »</em>.</li>
+      <li><strong>iPhone / iPad (Safari) :</strong> appuyez sur le bouton <strong>Partager</strong> (carré avec flèche vers le haut) puis sur <em>« Sur l'écran d'accueil »</em>.</li>
+    </ul>
+    <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+      <button class="btn btn-primary" onclick="closeInstallModal()">Compris</button>
     </div>
   </div>
 </div>
@@ -687,9 +654,9 @@
 <div id="loginModal" class="modal-backdrop">
   <div class="modal-card">
     <h3>🔒 Accès Enseignant EPS</h3>
-    <p style="font-size:0.9rem; color:var(--muted);">Saisissez le code enseignant pour gérer l'appel, les convocations et le calendrier.</p>
-    <input type="password" id="teacherPwd" placeholder="Mot de passe" style="width:100%; margin-bottom:12px;" onkeydown="if(event.key==='Enter') checkPassword()">
-    <p id="pwdError" style="color:var(--danger); font-size:0.85rem; margin:0 0 12px; display:none;">Mot de passe incorrect.</p>
+    <p style="font-size:0.86rem; color:var(--muted);">Saisissez le code enseignant pour gérer l'appel, les convocations et le calendrier.</p>
+    <input type="password" id="teacherPwd" placeholder="Mot de passe" style="width:100%; margin-bottom:10px;" onkeydown="if(event.key==='Enter') checkPassword()">
+    <p id="pwdError" style="color:var(--danger); font-size:0.82rem; margin:0 0 10px; display:none;">Mot de passe incorrect.</p>
     <div style="display:flex; justify-content:flex-end; gap:8px;">
       <button class="btn btn-outline" onclick="closeLoginModal()">Annuler</button>
       <button class="btn btn-primary" onclick="checkPassword()">Valider</button>
@@ -721,14 +688,14 @@
     <div class="form-group">
       <label for="editEvConvocFile">Ou joindre un fichier convocation (PDF, Image...)</label>
       <input type="file" id="editEvConvocFile" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" onchange="handleConvocFileUpload(event)">
-      <div id="currentConvocInfo" style="font-size:0.8rem; color:var(--success); margin-top:4px;"></div>
+      <div id="currentConvocInfo" style="font-size:0.78rem; color:var(--success); margin-top:4px;"></div>
     </div>
     <div class="form-group">
       <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-weight:600;">
         <input type="checkbox" id="editEvExt"> En dehors du collège (fond gris)
       </label>
     </div>
-    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
       <button class="btn btn-outline" onclick="closeEditEventModal()">Annuler</button>
       <button class="btn btn-primary" onclick="saveEditedEvent()">Enregistrer</button>
     </div>
@@ -743,6 +710,7 @@
   "logo": null,
   "students": [],
   "attendance": {},
+  "registrations": {},
   "events": [
     { "id": 101, "date": "2026-09-09", "title": "Présentation de l'AS et activités sportives variées", "horaire": "13h15/15h30", "exterieur": false, "convocUrl": "", "convocData": "", "convocName": "" },
     { "id": 102, "date": "2026-09-16", "title": "RUN & BIKE sur les bords de Charente", "horaire": "13h/16h30", "exterieur": true, "convocUrl": "", "convocData": "", "convocName": "" },
@@ -788,6 +756,7 @@
   const STORAGE_KEY = 'as_claude_boucher_data_v1';
   const TEACHER_CODE = 'CB16';
 
+  let deferredInstallPrompt = null;
   let isTeacher = false;
   let isParent = false;
   let parentStudent = null;
@@ -795,7 +764,15 @@
   let statusFilter = 'ALL';
   let tempConvocData = '';
   let tempConvocName = '';
-  let appData = { publishedAt: 0, updatedAt: 0, logo: null, students: [], attendance: {}, events: [] };
+  let appData = {
+    publishedAt: 0,
+    updatedAt: 0,
+    logo: null,
+    students: [],
+    attendance: {},
+    registrations: {},
+    events: []
+  };
 
   function setupPwaManifest() {
     try {
@@ -820,9 +797,54 @@
       link.rel = "manifest";
       link.href = url;
       document.head.appendChild(link);
-    } catch (e) {
-      // Ignorer si non supporté
+    } catch (e) {}
+  }
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+  });
+
+  async function triggerInstallShortcut() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+    } else {
+      document.getElementById('installModal').classList.add('open');
     }
+  }
+
+  function closeInstallModal() {
+    document.getElementById('installModal').classList.remove('open');
+  }
+
+  function populateDobSelects() {
+    const daySel = document.getElementById('parentDobDay');
+    const monthSel = document.getElementById('parentDobMonth');
+    const yearSel = document.getElementById('parentDobYear');
+
+    const months = [
+      ['01', 'Janvier'], ['02', 'Février'], ['03', 'Mars'], ['04', 'Avril'],
+      ['05', 'Mai'], ['06', 'Juin'], ['07', 'Juillet'], ['08', 'Août'],
+      ['09', 'Septembre'], ['10', 'Octobre'], ['11', 'Novembre'], ['12', 'Décembre']
+    ];
+
+    daySel.innerHTML = '<option value="">Jour</option>' +
+      Array.from({ length: 31 }, (_, i) => {
+        const d = String(i + 1).padStart(2, '0');
+        return `<option value="${d}">${d}</option>`;
+      }).join('');
+
+    monthSel.innerHTML = '<option value="">Mois</option>' +
+      months.map(([val, label]) => `<option value="${val}">${label}</option>`).join('');
+
+    const currentYear = new Date().getFullYear();
+    const years = [];
+    for (let y = currentYear - 8; y >= currentYear - 18; y--) {
+      years.push(`<option value="${y}">${y}</option>`);
+    }
+    yearSel.innerHTML = '<option value="">Année</option>' + years.join('');
   }
 
   function setSyncBadge(text) {
@@ -841,6 +863,8 @@
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, ' ')
+      .replace(/\s+/g, ' ')
       .trim();
   }
 
@@ -856,16 +880,18 @@
       logo: raw.logo || null,
       students: Array.isArray(raw.students) ? raw.students : [],
       attendance: raw.attendance || {},
+      registrations: raw.registrations || {},
       events: Array.isArray(raw.events) ? raw.events : []
     };
     if (appData.logo) showLogo(appData.logo);
     updateCategoryFilter();
     renderEvents();
     renderAppel();
+    if (isTeacher) renderStats();
   }
 
   function loadLocalFallback() {
-    let embedded = { publishedAt: 0, updatedAt: 0, logo: null, students: [], attendance: {}, events: [] };
+    let embedded = { publishedAt: 0, updatedAt: 0, logo: null, students: [], attendance: {}, registrations: {}, events: [] };
     try {
       const el = document.getElementById('embedded-data');
       if (el && el.textContent.trim()) embedded = JSON.parse(el.textContent);
@@ -882,24 +908,20 @@
           chosen = local;
         }
       }
-    } catch (e) {
-      console.warn('localStorage indisponible.');
-    }
+    } catch (e) {}
     applyDataState(chosen);
   }
 
   function saveLocalCache() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-    } catch (e) {
-      console.warn("Impossible d'écrire dans localStorage.");
-    }
+    } catch (e) {}
   }
 
-  async function saveData() {
+  async function saveData(allowWrite = true) {
     appData.updatedAt = Date.now();
     saveLocalCache();
-    if (!isTeacher) return;
+    if (!allowWrite) return;
 
     try {
       setSyncBadge('☁️ Envoi...');
@@ -909,6 +931,7 @@
         logo: appData.logo || null,
         students: appData.students || [],
         attendance: appData.attendance || {},
+        registrations: appData.registrations || {},
         events: appData.events || []
       });
       setSyncBadge('☁️ Synchronisé');
@@ -944,17 +967,16 @@
         }
         setSyncBadge('☁️ Synchronisé');
       }, err => {
-        console.warn('Snapshot Firebase :', err);
         setSyncBadge('📴 Hors ligne');
       });
     } catch (e) {
-      console.warn('Connexion Firebase indisponible :', e);
       setSyncBadge('📴 Hors ligne');
     }
   }
 
   function init() {
     setupPwaManifest();
+    populateDobSelects();
     loadLocalFallback();
     const attDates = Object.keys(appData.attendance || {}).sort();
     document.getElementById('sessionDate').value = attDates.length ? attDates[attDates.length - 1] : getTodayIso();
@@ -977,79 +999,63 @@
     return '🏅';
   }
 
-  // CONNEXION PARENTS (NOM ENTIER, PRENOM, DATE DE NAISSANCE DANS UN MENU DEROULANT)
-  function openParentLoginModal() {
-    const errEl = document.getElementById('parentLoginError');
-    errEl.style.display = 'none';
-
-    const nomSelect = document.getElementById('parentNom');
-    const prenomSelect = document.getElementById('parentPrenom');
-    const dobSelect = document.getElementById('parentDob');
-
-    const noms = [...new Set(appData.students.map(s => s.nom).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
-    nomSelect.innerHTML = '<option value="">-- Choisir un nom --</option>' +
-      noms.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
-    prenomSelect.innerHTML = '<option value="">-- Choisir un prénom --</option>';
-    dobSelect.innerHTML = '<option value="">-- Choisir la date de naissance --</option>';
-
-    if (!noms.length) {
-      errEl.textContent = "Aucun élève inscrit n'est disponible pour le moment.";
-      errEl.style.display = 'block';
+  function normalizeDob(val) {
+    if (!val) return '';
+    if (typeof val === 'number' && typeof XLSX !== 'undefined' && XLSX.SSF) {
+      const parsed = XLSX.SSF.parse_date_code(val);
+      if (parsed && parsed.y && parsed.m && parsed.d) {
+        return `${String(parsed.y).padStart(4, '0')}-${String(parsed.m).padStart(2, '0')}-${String(parsed.d).padStart(2, '0')}`;
+      }
     }
+    const str = String(val).trim();
+    const isoMatch = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+    if (isoMatch) {
+      return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
+    }
+    const frMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (frMatch) {
+      return `${frMatch[3]}-${frMatch[2].padStart(2, '0')}-${frMatch[1].padStart(2, '0')}`;
+    }
+    return str;
+  }
 
+  // CONNEXION PARENTS (NOM ECRIT + 3 DEROULANTS NAISSANCE)
+  function openParentLoginModal() {
+    document.getElementById('parentLoginError').style.display = 'none';
+    document.getElementById('parentNomInput').value = '';
+    document.getElementById('parentDobDay').value = '';
+    document.getElementById('parentDobMonth').value = '';
+    document.getElementById('parentDobYear').value = '';
     document.getElementById('parentLoginModal').classList.add('open');
+    setTimeout(() => document.getElementById('parentNomInput').focus(), 50);
   }
 
   function closeParentLoginModal() {
     document.getElementById('parentLoginModal').classList.remove('open');
   }
 
-  function onParentNomChange() {
-    const nom = document.getElementById('parentNom').value;
-    const prenomSelect = document.getElementById('parentPrenom');
-    const dobSelect = document.getElementById('parentDob');
-
-    const matching = appData.students.filter(s => s.nom === nom);
-    const prenoms = [...new Set(matching.map(s => s.prenom).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
-    prenomSelect.innerHTML = '<option value="">-- Choisir un prénom --</option>' +
-      prenoms.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
-    dobSelect.innerHTML = '<option value="">-- Choisir la date de naissance --</option>';
-  }
-
-  function onParentPrenomChange() {
-    const nom = document.getElementById('parentNom').value;
-    const prenom = document.getElementById('parentPrenom').value;
-    const dobSelect = document.getElementById('parentDob');
-
-    const matching = appData.students.filter(s => s.nom === nom && s.prenom === prenom);
-    const dobs = [...new Set(matching.map(s => s.dateNaissance || s.dob || 'Non renseignée').filter(Boolean))];
-    dobSelect.innerHTML = '<option value="">-- Choisir la date de naissance --</option>' +
-      dobs.map(d => {
-        const label = /^\d{4}-\d{2}-\d{2}$/.test(d) ? formatDateFr(d) : d;
-        return `<option value="${escapeHtml(d)}">${escapeHtml(label)}</option>`;
-      }).join('');
-  }
-
   function checkParentLogin() {
-    const nom = document.getElementById('parentNom').value;
-    const prenom = document.getElementById('parentPrenom').value;
-    const dob = document.getElementById('parentDob').value;
+    const nomInput = normalizeKey(document.getElementById('parentNomInput').value);
+    const day = document.getElementById('parentDobDay').value;
+    const month = document.getElementById('parentDobMonth').value;
+    const year = document.getElementById('parentDobYear').value;
     const errEl = document.getElementById('parentLoginError');
 
-    if (!nom || !prenom || !dob) {
-      errEl.textContent = "Veuillez sélectionner le nom, le prénom et la date de naissance.";
+    if (!nomInput || !day || !month || !year) {
+      errEl.textContent = "Veuillez saisir le nom et sélectionner le jour, le mois et l'année de naissance.";
       errEl.style.display = 'block';
       return;
     }
 
-    const found = appData.students.find(s =>
-      s.nom === nom &&
-      s.prenom === prenom &&
-      (s.dateNaissance || s.dob || 'Non renseignée') === dob
-    );
+    const enteredDob = `${year}-${month}-${day}`;
+    const found = appData.students.find(s => {
+      const stNom = normalizeKey(s.nom);
+      const stDob = normalizeDob(s.dateNaissance || s.dob || '');
+      return stNom === nomInput && stDob === enteredDob;
+    });
 
     if (!found) {
-      errEl.textContent = "Les informations sélectionnées ne correspondent pas à un élève inscrit.";
+      errEl.textContent = "Aucun élève inscrit ne correspond à ce nom et cette date de naissance.";
       errEl.style.display = 'block';
       return;
     }
@@ -1107,6 +1113,7 @@
       closeLoginModal();
       renderEvents();
       renderAppel();
+      renderStats();
     } else {
       document.getElementById('pwdError').style.display = 'block';
     }
@@ -1115,6 +1122,10 @@
   function logoutTeacher() {
     isTeacher = false;
     document.body.classList.remove('teacher-mode');
+    const statsSec = document.getElementById('statistiques');
+    if (statsSec && statsSec.classList.contains('active')) {
+      switchTab('calendrier', document.getElementById('tabCalBtn'));
+    }
     document.getElementById('roleBadge').textContent = '👁️ Visiteur';
     document.getElementById('loginBtn').style.display = 'inline-flex';
     renderEvents();
@@ -1125,8 +1136,9 @@
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(tabId).classList.add('active');
-    btn.classList.add('active');
+    if (btn) btn.classList.add('active');
     if (tabId === 'calendrier') setTimeout(scrollToNextSession, 100);
+    if (tabId === 'statistiques') renderStats();
   }
 
   // LOGO
@@ -1141,7 +1153,7 @@
     reader.onload = async e => {
       appData.logo = e.target.result;
       showLogo(appData.logo);
-      await saveData();
+      await saveData(isTeacher);
     };
     reader.readAsDataURL(file);
     event.target.value = '';
@@ -1153,22 +1165,6 @@
     img.src = src;
     img.style.display = 'block';
     if (svg) svg.style.display = 'none';
-  }
-
-  function normalizeDob(val) {
-    if (!val) return 'Non renseignée';
-    if (typeof val === 'number' && typeof XLSX !== 'undefined' && XLSX.SSF) {
-      const parsed = XLSX.SSF.parse_date_code(val);
-      if (parsed && parsed.y && parsed.m && parsed.d) {
-        return `${String(parsed.y).padStart(4, '0')}-${String(parsed.m).padStart(2, '0')}-${String(parsed.d).padStart(2, '0')}`;
-      }
-    }
-    const str = String(val).trim();
-    const frMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-    if (frMatch) {
-      return `${frMatch[3]}-${frMatch[2].padStart(2, '0')}-${frMatch[1].padStart(2, '0')}`;
-    }
-    return str || 'Non renseignée';
   }
 
   // IMPORT EXCEL
@@ -1210,45 +1206,117 @@
           nom: nom.toUpperCase(),
           prenom,
           categorie: categorie || 'Non renseignée',
-          dateNaissance: dateNaissance || 'Non renseignée'
+          dateNaissance: dateNaissance || ''
         };
       }).filter(s => s.nom || s.prenom);
 
       appData.students.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
       updateCategoryFilter();
       renderAppel();
-      await saveData();
-      alert(`${appData.students.length} élève(s) importé(s) et synchronisé(s) sur Firebase !`);
+      renderStats();
+      await saveData(true);
+      alert(`${appData.students.length} élève(s) importé(s) et synchronisé(s) !`);
     };
     reader.readAsArrayBuffer(file);
     event.target.value = '';
   }
 
   function updateCategoryFilter() {
-    const select = document.getElementById('filterCategorie');
-    const current = select.value;
     const cats = [...new Set(appData.students.map(s => s.categorie).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
-    select.innerHTML = '<option value="">Toutes les catégories</option>' +
-      cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-    if (cats.includes(current)) select.value = current;
+    for (const id of ['filterCategorie', 'statsFilterCategorie']) {
+      const select = document.getElementById(id);
+      if (!select) continue;
+      const current = select.value;
+      select.innerHTML = '<option value="">Toutes les catégories</option>' +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (cats.includes(current)) select.value = current;
+    }
   }
 
-  // REGULARITE ELEVE (POUR L'ENSEIGNANT)
+  // REGULARITE & STATISTIQUES ANNUELLES
   function getRegularityStats(studentId) {
     let presentCount = 0;
-    let recordedCount = 0;
+    let absentCount = 0;
     for (const dayMap of Object.values(appData.attendance || {})) {
       if (!dayMap || typeof dayMap !== 'object') continue;
       const st = dayMap[studentId];
-      if (st === 'P') {
-        presentCount++;
-        recordedCount++;
-      } else if (st === 'A') {
-        recordedCount++;
-      }
+      if (st === 'P') presentCount++;
+      else if (st === 'A') absentCount++;
     }
+    const recordedCount = presentCount + absentCount;
     const rate = recordedCount > 0 ? Math.round((presentCount / recordedCount) * 100) : 0;
-    return { presentCount, recordedCount, rate };
+    return { presentCount, absentCount, recordedCount, rate };
+  }
+
+  function renderStats() {
+    if (!isTeacher) return;
+    const container = document.getElementById('statsContainer');
+    const summary = document.getElementById('statsSessionSummary');
+    const totalSessions = Object.keys(appData.attendance || {}).length;
+    if (summary) summary.textContent = `${totalSessions} date(s) d'appel enregistrée(s) sur l'année`;
+
+    const cat = document.getElementById('statsFilterCategorie')?.value || '';
+    const search = normalizeKey(document.getElementById('statsSearchInput')?.value || '');
+
+    const filtered = appData.students
+      .filter(s => (!cat || s.categorie === cat) && (!search || normalizeKey(`${s.nom} ${s.prenom}`).includes(search)))
+      .map(s => ({ student: s, stats: getRegularityStats(s.id) }))
+      .sort((a, b) => {
+        if (b.stats.presentCount !== a.stats.presentCount) return b.stats.presentCount - a.stats.presentCount;
+        if (b.stats.rate !== a.stats.rate) return b.stats.rate - a.stats.rate;
+        return a.student.nom.localeCompare(b.student.nom, 'fr');
+      });
+
+    if (!filtered.length) {
+      container.innerHTML = `<div class="empty-state">Aucun élève à afficher pour ces critères.</div>`;
+      return;
+    }
+
+    const rowsHtml = filtered.map(({ student: s, stats }, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td><strong>${escapeHtml(s.nom)}</strong> ${escapeHtml(s.prenom)}</td>
+        <td><span class="badge-cat">${escapeHtml(s.categorie)}</span></td>
+        <td><strong style="color:var(--success);">${stats.presentCount}</strong></td>
+        <td><span style="color:var(--danger);">${stats.absentCount}</span></td>
+        <td>${stats.recordedCount}</td>
+        <td><strong>${stats.rate}%</strong></td>
+      </tr>`).join('');
+
+    container.innerHTML = `<table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Élève</th>
+          <th>Catégorie</th>
+          <th>Présents</th>
+          <th>Absents</th>
+          <th>Pointages</th>
+          <th>Assiduité</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>`;
+  }
+
+  function exportStatsExcel() {
+    if (!isTeacher || typeof XLSX === 'undefined') return;
+    const rows = appData.students.map(s => {
+      const st = getRegularityStats(s.id);
+      return {
+        Nom: s.nom,
+        Prénom: s.prenom,
+        Catégorie: s.categorie,
+        Total_Présents: st.presentCount,
+        Total_Absents: st.absentCount,
+        Total_Pointages: st.recordedCount,
+        Taux_Assiduité: `${st.rate}%`
+      };
+    });
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Stats_Annuelles');
+    XLSX.writeFile(wb, `Statistiques_Annuelles_AS_${getTodayIso()}.xlsx`);
   }
 
   // APPEL & FILTRE
@@ -1269,7 +1337,8 @@
       appData.attendance[date][studentId] = status;
     }
     renderAppel();
-    await saveData();
+    renderStats();
+    await saveData(true);
   }
 
   function getBaseFilteredStudents() {
@@ -1363,16 +1432,9 @@
       return;
     }
 
-    const sortMode = isTeacher ? (document.getElementById('sortMode')?.value || 'ALPHA') : 'ALPHA';
-
     const rowsHtml = displayedList.map(s => {
       const status = dayAtt[s.id] || '';
       const safeId = escapeHtml(s.id);
-      const reg = isTeacher ? getRegularityStats(s.id) : null;
-      const regBadge = (isTeacher && sortMode === 'REGULAR')
-        ? `<span class="reg-pill">${reg.presentCount} prés. (${reg.rate}%)</span>`
-        : '';
-
       let actionCell = '';
       if (isTeacher) {
         actionCell = `
@@ -1386,21 +1448,21 @@
         actionCell = `<span class="status-pill absent">❌ Absent</span>`;
       }
 
-      const identityText = isParent
+      const identityHtml = isParent
         ? `<strong>${escapeHtml(formatStudentDisplayName(s))}</strong>`
-        : `${formatStudentDisplayName(s)}${regBadge}`;
+        : formatStudentDisplayName(s);
 
       return `<tr>
-        <td class="student-identity">
-          <span>${identityText}</span>
-          <span class="badge-cat">${escapeHtml(s.categorie)}</span>
-        </td>
-        <td class="student-action">${actionCell}</td>
+        <td>${identityHtml}</td>
+        <td>${escapeHtml(s.prenom)}</td>
+        <td><span class="badge-cat">${escapeHtml(s.categorie)}</span></td>
+        <td>${actionCell}</td>
       </tr>`;
     }).join('');
 
+    const nameHeader = isParent ? 'Nom (3 1ères lettres)' : 'Nom';
     container.innerHTML = `<table>
-      <thead><tr><th>Élève & Catégorie</th><th>Présence</th></tr></thead>
+      <thead><tr><th>${nameHeader}</th><th>Prénom</th><th>Catégorie</th><th>Présence</th></tr></thead>
       <tbody>${rowsHtml}</tbody>
     </table>`;
   }
@@ -1417,21 +1479,40 @@
       return;
     }
 
-    const data = list.map(s => {
-      const reg = getRegularityStats(s.id);
-      return {
-        Nom: s.nom,
-        Prénom: s.prenom,
-        Catégorie: s.categorie,
-        Présences_Totales: reg.presentCount,
-        Taux_Régularité: `${reg.rate}%`,
-        Statut: dayAtt[s.id] === 'P' ? 'Présent' : (dayAtt[s.id] === 'A' ? 'Absent' : 'Non pointé')
-      };
-    });
+    const data = list.map(s => ({
+      Nom: s.nom,
+      Prénom: s.prenom,
+      Catégorie: s.categorie,
+      Statut: dayAtt[s.id] === 'P' ? 'Présent' : (dayAtt[s.id] === 'A' ? 'Absent' : 'Non pointé')
+    }));
     const ws = XLSX.utils.json_to_sheet(data);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, `Appel_${date}`);
     XLSX.writeFile(wb, `Appel_AS_Claude_Boucher_${date}.xlsx`);
+  }
+
+  // INSCRIPTIONS AUX EVENEMENTS (PARENTS -> VISIBLE ENSEIGNANT)
+  async function toggleEventRegistration(eventId) {
+    if (!isParent || !parentStudent) return;
+    const key = String(eventId);
+    if (!Array.isArray(appData.registrations[key])) {
+      appData.registrations[key] = [];
+    }
+    const idx = appData.registrations[key].indexOf(parentStudent.id);
+    if (idx === -1) {
+      appData.registrations[key].push(parentStudent.id);
+    } else {
+      appData.registrations[key].splice(idx, 1);
+    }
+    renderEvents();
+    await saveData(true);
+  }
+
+  function getRegisteredStudentsForEvent(eventId) {
+    const ids = appData.registrations?.[String(eventId)] || [];
+    return ids
+      .map(id => appData.students.find(s => s.id === id))
+      .filter(Boolean);
   }
 
   // CALENDRIER & CONVOCATIONS
@@ -1455,7 +1536,7 @@
     document.getElementById('evHoraire').value = '';
     document.getElementById('evConvocUrl').value = '';
     document.getElementById('evExt').checked = false;
-    await saveData();
+    await saveData(true);
   }
 
   function openEditEventModal(id) {
@@ -1514,7 +1595,7 @@
       };
       appData.events.sort((a, b) => a.date.localeCompare(b.date));
       renderEvents();
-      await saveData();
+      await saveData(true);
     }
     closeEditEventModal();
   }
@@ -1538,8 +1619,9 @@
     if (!isTeacher) return;
     if (!confirm('Supprimer cette séance ?')) return;
     appData.events = appData.events.filter(e => e.id !== id);
+    delete appData.registrations[String(id)];
     renderEvents();
-    await saveData();
+    await saveData(true);
   }
 
   function goToAppelDate(date) {
@@ -1579,7 +1661,7 @@
     }
     const momentIdx = getMomentSessionIndex(sorted);
     const startIdx = Math.max(0, momentIdx - 2);
-    const endIdx = Math.min(sorted.length, momentIdx + 6); // moment + 5 suivantes
+    const endIdx = Math.min(sorted.length, momentIdx + 6);
     return sorted.slice(startIdx, endIdx);
   }
 
@@ -1606,7 +1688,7 @@
     if (infoBanner) {
       if (isParent && !parentShowAllCal) {
         infoBanner.style.display = 'flex';
-        infoBanner.innerHTML = `<span>📅 Affichage parents : 2 dernières dates, date du moment et 5 suivantes (${listToRender.length} séance(s)).</span>`;
+        infoBanner.innerHTML = `<span>📅 Vue parents : 2 dernières dates, date du moment et 5 suivantes (${listToRender.length} séance(s)).</span>`;
       } else {
         infoBanner.style.display = 'none';
       }
@@ -1616,6 +1698,23 @@
       const hasConvoc = Boolean(ev.convocData || ev.convocUrl);
       const isNext = ev.id === nextId;
       const safeDate = escapeHtml(ev.date);
+      const regStudents = getRegisteredStudentsForEvent(ev.id);
+      const isParentRegistered = isParent && parentStudent && regStudents.some(s => s.id === parentStudent.id);
+
+      let teacherRegBlock = '';
+      if (isTeacher) {
+        const namesText = regStudents.length
+          ? regStudents.map(s => `${escapeHtml(s.nom)} ${escapeHtml(s.prenom)}`).join(', ')
+          : 'Aucun inscrit pour le moment';
+        teacherRegBlock = `<div class="event-registrations">📝 <strong>Inscrits (${regStudents.length}) :</strong> ${namesText}</div>`;
+      }
+
+      let parentRegButton = '';
+      if (isParent) {
+        parentRegButton = isParentRegistered
+          ? `<button class="btn btn-success btn-sm" onclick="toggleEventRegistration(${ev.id})">✓ Inscrit (Annuler)</button>`
+          : `<button class="btn btn-warning btn-sm" onclick="toggleEventRegistration(${ev.id})">✋ Inscription</button>`;
+      }
 
       return `
       <div id="ev-card-${ev.id}" class="event-item ${ev.exterieur ? 'exterieur' : ''} ${isNext ? 'next-session' : ''}">
@@ -1629,9 +1728,11 @@
             </div>
             <div class="event-title">${escapeHtml(ev.title)}</div>
             <div class="event-meta">${ev.horaire ? '🕒 ' + escapeHtml(ev.horaire) : ''}</div>
+            ${teacherRegBlock}
           </div>
         </div>
         <div class="event-actions">
+          ${parentRegButton}
           ${hasConvoc ? `<button class="btn btn-success btn-sm" onclick="downloadConvoc(${ev.id})">📄 Convocation</button>` : ''}
           <button class="btn btn-primary btn-sm" onclick="goToAppelDate('${safeDate}')">
             ${isTeacher ? "📋 Faire l'appel" : "👁️ Voir l'appel"}
@@ -1653,6 +1754,7 @@
       logo: appData.logo,
       students: appData.students,
       attendance: appData.attendance,
+      registrations: appData.registrations,
       events: appData.events
     };
     const safeJson = JSON.stringify(payload, null, 2).replace(/</g, '\\u003c');
@@ -1699,7 +1801,7 @@
         const parsed = JSON.parse(e.target.result);
         appData = { ...appData, ...parsed, updatedAt: Date.now() };
         applyDataState(appData);
-        await saveData();
+        await saveData(true);
         alert('Sauvegarde restaurée et synchronisée !');
       } catch (err) {
         alert('Fichier de sauvegarde invalide.');
@@ -1710,14 +1812,15 @@
   }
 
   Object.assign(window, {
-    openParentLoginModal, closeParentLoginModal, onParentNomChange, onParentPrenomChange,
-    checkParentLogin, logoutParent, toggleParentFullCalendar,
+    triggerInstallShortcut, closeInstallModal,
+    openParentLoginModal, closeParentLoginModal, checkParentLogin, logoutParent,
+    toggleParentFullCalendar, toggleEventRegistration,
     openLoginModal, closeLoginModal, checkPassword, logoutTeacher, switchTab,
     triggerLogoUpload, handleLogoUpload, handleExcelUpload, setStatusFilter,
-    setPresence, renderAppel, exportAppelExcel, addEvent, openEditEventModal,
-    closeEditEventModal, handleConvocFileUpload, saveEditedEvent, downloadConvoc,
-    deleteEvent, goToAppelDate, scrollToNextSession, publishCompleteApp,
-    exportBackup, importBackup
+    setPresence, renderAppel, exportAppelExcel, renderStats, exportStatsExcel,
+    addEvent, openEditEventModal, closeEditEventModal, handleConvocFileUpload,
+    saveEditedEvent, downloadConvoc, deleteEvent, goToAppelDate,
+    scrollToNextSession, publishCompleteApp, exportBackup, importBackup
   });
 
   document.addEventListener('DOMContentLoaded', init);
