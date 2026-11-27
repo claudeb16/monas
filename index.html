@@ -87,6 +87,10 @@
   .parent-only { display: none !important; }
   body.parent-mode .parent-only { display: inline-flex !important; }
 
+  .auth-only { display: none !important; }
+  body.teacher-mode .auth-only,
+  body.parent-mode .auth-only { display: inline-flex !important; }
+
   .mode-badge, .sync-badge {
     padding: 4px 10px;
     border-radius: 999px;
@@ -450,7 +454,7 @@
 
   .dob-row {
     display: grid;
-    grid-template-columns: 1fr 1.4fr 1fr;
+    grid-template-columns: 1fr 1.3fr 1fr;
     gap: 6px;
   }
 
@@ -508,7 +512,7 @@
 
 <nav>
   <button class="tab-btn active" id="tabCalBtn" onclick="switchTab('calendrier', this)">📅 Calendrier</button>
-  <button class="tab-btn" id="tabAppBtn" onclick="switchTab('appel', this)">📋 Appel / Présences</button>
+  <button class="tab-btn auth-only" id="tabAppBtn" onclick="switchTab('appel', this)">📋 Appel / Présences</button>
   <button class="tab-btn teacher-only" id="tabStatsBtn" onclick="switchTab('statistiques', this)">📊 Statistiques</button>
 </nav>
 
@@ -544,7 +548,7 @@
     <div id="eventsList"></div>
   </section>
 
-  <!-- SECTION APPEL -->
+  <!-- SECTION APPEL (PARENTS & ENSEIGNANT) -->
   <section id="appel" class="section">
     <div class="card">
       <div class="toolbar">
@@ -608,21 +612,25 @@
   </section>
 </main>
 
-<!-- MODAL CONNEXION PARENTS -->
+<!-- MODAL CONNEXION PARENTS (FORMAT jj/mm/aaaa) -->
 <div id="parentLoginModal" class="modal-backdrop">
   <div class="modal-card">
     <h3>👨‍👩‍👧 Connexion Parents</h3>
-    <p style="font-size:0.84rem; color:var(--muted);">Saisissez le nom de l'élève puis sélectionnez sa date de naissance.</p>
+    <p style="font-size:0.84rem; color:var(--muted);">Saisissez le nom de l'élève et sa date de naissance au format <strong>jj/mm/aaaa</strong>.</p>
     <div class="form-group">
       <label for="parentNomInput">Nom de l'élève</label>
       <input type="text" id="parentNomInput" placeholder="Ex : DUPONT" autocomplete="family-name" onkeydown="if(event.key==='Enter') checkParentLogin()">
     </div>
     <div class="form-group">
-      <label>Date de naissance (Jour / Mois / Année)</label>
+      <label for="parentDobExact">Date de naissance (jj/mm/aaaa)</label>
+      <input type="text" id="parentDobExact" placeholder="jj/mm/aaaa" maxlength="10" oninput="syncDobSelectsFromText()" onkeydown="if(event.key==='Enter') checkParentLogin()">
+    </div>
+    <div class="form-group">
+      <label>Sélection rapide (jj / mm / aaaa)</label>
       <div class="dob-row">
-        <select id="parentDobDay" aria-label="Jour de naissance"></select>
-        <select id="parentDobMonth" aria-label="Mois de naissance"></select>
-        <select id="parentDobYear" aria-label="Année de naissance"></select>
+        <select id="parentDobDay" aria-label="Jour (jj)" onchange="syncDobTextFromSelects()"></select>
+        <select id="parentDobMonth" aria-label="Mois (mm)" onchange="syncDobTextFromSelects()"></select>
+        <select id="parentDobYear" aria-label="Année (aaaa)" onchange="syncDobTextFromSelects()"></select>
       </div>
     </div>
     <p id="parentLoginError" style="color:var(--danger); font-size:0.82rem; margin:0 0 10px; display:none;"></p>
@@ -825,18 +833,18 @@
     const yearSel = document.getElementById('parentDobYear');
 
     const months = [
-      ['01', 'Janvier'], ['02', 'Février'], ['03', 'Mars'], ['04', 'Avril'],
-      ['05', 'Mai'], ['06', 'Juin'], ['07', 'Juillet'], ['08', 'Août'],
-      ['09', 'Septembre'], ['10', 'Octobre'], ['11', 'Novembre'], ['12', 'Décembre']
+      ['01', '01 - Janvier'], ['02', '02 - Février'], ['03', '03 - Mars'], ['04', '04 - Avril'],
+      ['05', '05 - Mai'], ['06', '06 - Juin'], ['07', '07 - Juillet'], ['08', '08 - Août'],
+      ['09', '09 - Septembre'], ['10', '10 - Octobre'], ['11', '11 - Novembre'], ['12', '12 - Décembre']
     ];
 
-    daySel.innerHTML = '<option value="">Jour</option>' +
+    daySel.innerHTML = '<option value="">jj</option>' +
       Array.from({ length: 31 }, (_, i) => {
         const d = String(i + 1).padStart(2, '0');
         return `<option value="${d}">${d}</option>`;
       }).join('');
 
-    monthSel.innerHTML = '<option value="">Mois</option>' +
+    monthSel.innerHTML = '<option value="">mm</option>' +
       months.map(([val, label]) => `<option value="${val}">${label}</option>`).join('');
 
     const currentYear = new Date().getFullYear();
@@ -844,7 +852,27 @@
     for (let y = currentYear - 5; y >= currentYear - 22; y--) {
       years.push(`<option value="${y}">${y}</option>`);
     }
-    yearSel.innerHTML = '<option value="">Année</option>' + years.join('');
+    yearSel.innerHTML = '<option value="">aaaa</option>' + years.join('');
+  }
+
+  function syncDobTextFromSelects() {
+    const j = document.getElementById('parentDobDay').value;
+    const m = document.getElementById('parentDobMonth').value;
+    const a = document.getElementById('parentDobYear').value;
+    if (j && m && a) {
+      document.getElementById('parentDobExact').value = `${j}/${m}/${a}`;
+    }
+  }
+
+  function syncDobSelectsFromText() {
+    const parts = parseDobToParts(document.getElementById('parentDobExact').value);
+    if (!parts) return;
+    const daySel = document.getElementById('parentDobDay');
+    const monthSel = document.getElementById('parentDobMonth');
+    const yearSel = document.getElementById('parentDobYear');
+    if ([...daySel.options].some(o => o.value === parts.j)) daySel.value = parts.j;
+    if ([...monthSel.options].some(o => o.value === parts.m)) monthSel.value = parts.m;
+    if ([...yearSel.options].some(o => o.value === parts.a)) yearSel.value = parts.a;
   }
 
   function setSyncBadge(text) {
@@ -868,47 +896,52 @@
       .trim();
   }
 
-  function extractDobParts(val) {
+  // FORMAT UNIFIE jj/mm/aaaa
+  function parseDobToParts(val) {
     if (!val && val !== 0) return null;
+
     if (typeof val === 'number' && typeof XLSX !== 'undefined' && XLSX.SSF) {
       const parsed = XLSX.SSF.parse_date_code(val);
       if (parsed && parsed.y && parsed.m && parsed.d) {
         return {
-          day: String(parsed.d).padStart(2, '0'),
-          month: String(parsed.m).padStart(2, '0'),
-          year: String(parsed.y)
+          j: String(parsed.d).padStart(2, '0'),
+          m: String(parsed.m).padStart(2, '0'),
+          a: String(parsed.y).padStart(4, '0')
         };
       }
     }
+
     const str = String(val).trim();
+    const frMatch = str.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+    if (frMatch) {
+      let a = frMatch[3];
+      if (a.length === 2) {
+        const numA = Number(a);
+        a = String(numA > 50 ? 1900 + numA : 2000 + numA);
+      }
+      return {
+        j: frMatch[1].padStart(2, '0'),
+        m: frMatch[2].padStart(2, '0'),
+        a: a.padStart(4, '0')
+      };
+    }
+
     const isoMatch = str.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
     if (isoMatch) {
       return {
-        day: isoMatch[3].padStart(2, '0'),
-        month: isoMatch[2].padStart(2, '0'),
-        year: isoMatch[1]
+        j: isoMatch[3].padStart(2, '0'),
+        m: isoMatch[2].padStart(2, '0'),
+        a: isoMatch[1].padStart(4, '0')
       };
     }
-    const frMatch = str.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
-    if (frMatch) {
-      let y = frMatch[3];
-      if (y.length === 2) {
-        const numY = Number(y);
-        y = String(numY > 50 ? 1900 + numY : 2000 + numY);
-      }
-      return {
-        day: frMatch[1].padStart(2, '0'),
-        month: frMatch[2].padStart(2, '0'),
-        year: y
-      };
-    }
+
     return null;
   }
 
-  function normalizeDob(val) {
-    const parts = extractDobParts(val);
-    if (parts) return `${parts.year}-${parts.month}-${parts.day}`;
-    return String(val || '').trim();
+  function formatDobJjMmAaaa(val) {
+    const parts = parseDobToParts(val);
+    if (!parts) return String(val || '').trim();
+    return `${parts.j}/${parts.m}/${parts.a}`;
   }
 
   function getTodayIso() {
@@ -1042,10 +1075,11 @@
     return '🏅';
   }
 
-  // CONNEXION PARENTS (NOM ECRIT + 3 DEROULANTS NAISSANCE)
+  // CONNEXION PARENTS (NOM + DATE jj/mm/aaaa)
   function openParentLoginModal() {
     document.getElementById('parentLoginError').style.display = 'none';
     document.getElementById('parentNomInput').value = '';
+    document.getElementById('parentDobExact').value = '';
     document.getElementById('parentDobDay').value = '';
     document.getElementById('parentDobMonth').value = '';
     document.getElementById('parentDobYear').value = '';
@@ -1065,39 +1099,33 @@
     return nomNorm === target || fullNorm === target;
   }
 
-  function isDobMatch(student, day, month, year) {
-    const parts = extractDobParts(student.dateNaissance || student.dob || '');
-    if (!parts) return false;
-    return parts.day === day && parts.month === month && parts.year === year;
-  }
-
   function checkParentLogin() {
     const rawNom = document.getElementById('parentNomInput').value;
-    const day = document.getElementById('parentDobDay').value;
-    const month = document.getElementById('parentDobMonth').value;
-    const year = document.getElementById('parentDobYear').value;
+    const rawDob = document.getElementById('parentDobExact').value.trim();
     const errEl = document.getElementById('parentLoginError');
 
-    if (!normalizeKey(rawNom) || !day || !month || !year) {
-      errEl.textContent = "Veuillez saisir le nom et sélectionner le jour, le mois et l'année de naissance.";
+    const dobFormatted = formatDobJjMmAaaa(rawDob);
+    if (!normalizeKey(rawNom) || !/^\d{2}\/\d{2}\/\d{4}$/.test(dobFormatted)) {
+      errEl.textContent = "Saisissez le nom et la date de naissance au format jj/mm/aaaa.";
       errEl.style.display = 'block';
       return;
     }
 
     if (!appData.students.length) {
-      errEl.textContent = "Aucune liste d'élèves inscrits n'est chargée pour le moment.";
+      errEl.textContent = "Aucun élève inscrit n'est chargé pour le moment.";
       errEl.style.display = 'block';
       return;
     }
 
-    const found = appData.students.find(s =>
-      isNameMatch(s, rawNom) && isDobMatch(s, day, month, year)
-    );
+    const found = appData.students.find(s => {
+      const studentDob = formatDobJjMmAaaa(s.dateNaissance || s.dob || '');
+      return isNameMatch(s, rawNom) && studentDob === dobFormatted;
+    });
 
     if (!found) {
       const nameOnlyFound = appData.students.some(s => isNameMatch(s, rawNom));
       errEl.textContent = nameOnlyFound
-        ? "Le nom correspond à un élève inscrit, mais la date de naissance ne correspond pas."
+        ? `Nom trouvé, mais la date (${dobFormatted}) ne correspond pas au fichier inscrit.`
         : "Aucun élève inscrit ne correspond à ce nom et cette date de naissance.";
       errEl.style.display = 'block';
       return;
@@ -1125,6 +1153,10 @@
     parentStudent = null;
     parentShowAllCal = false;
     document.body.classList.remove('parent-mode');
+    const appSec = document.getElementById('appel');
+    if (appSec && appSec.classList.contains('active')) {
+      switchTab('calendrier', document.getElementById('tabCalBtn'));
+    }
     document.getElementById('roleBadge').textContent = '👁️ Visiteur';
     document.getElementById('parentLoginBtn').style.display = 'inline-flex';
     renderEvents();
@@ -1166,8 +1198,8 @@
   function logoutTeacher() {
     isTeacher = false;
     document.body.classList.remove('teacher-mode');
-    const statsSec = document.getElementById('statistiques');
-    if (statsSec && statsSec.classList.contains('active')) {
+    const activeSec = document.querySelector('.section.active');
+    if (activeSec && activeSec.id !== 'calendrier') {
       switchTab('calendrier', document.getElementById('tabCalBtn'));
     }
     document.getElementById('roleBadge').textContent = '👁️ Visiteur';
@@ -1177,6 +1209,10 @@
   }
 
   function switchTab(tabId, btn) {
+    if (!isTeacher && !isParent && tabId !== 'calendrier') {
+      tabId = 'calendrier';
+      btn = document.getElementById('tabCalBtn');
+    }
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.getElementById(tabId).classList.add('active');
@@ -1235,15 +1271,16 @@
           if (nk === 'nom' || nk.includes('nom de famille')) nom = String(row[key]).trim();
           else if (nk.includes('prenom')) prenom = String(row[key]).trim();
           else if (nk.includes('categ') || nk === 'cat') categorie = String(row[key]).trim();
-          else if (nk.includes('naissance') || nk.includes('dob') || nk.includes('anniversaire') || nk.includes('ne le')) {
-            dateNaissance = normalizeDob(row[key]);
+          else if (nk.includes('naissance') || nk.includes('dob') || nk.includes('anniversaire') || nk.includes('ne le') || nk.includes('date')) {
+            const formatted = formatDobJjMmAaaa(row[key]);
+            if (formatted) dateNaissance = formatted;
           }
         }
         const vals = Object.values(row);
         if (!nom && vals[0] !== undefined) nom = String(vals[0]).trim();
         if (!prenom && vals[1] !== undefined) prenom = String(vals[1]).trim();
         if (!categorie && vals[2] !== undefined) categorie = String(vals[2]).trim();
-        if (!dateNaissance && vals[3] !== undefined) dateNaissance = normalizeDob(vals[3]);
+        if (!dateNaissance && vals[3] !== undefined) dateNaissance = formatDobJjMmAaaa(vals[3]);
 
         return {
           id: `st_${idx}_${normalizeKey(nom)}_${normalizeKey(prenom)}`,
@@ -1418,6 +1455,7 @@
   }
 
   function renderAppel() {
+    if (!isTeacher && !isParent) return;
     const container = document.getElementById('studentsContainer');
     const banner = document.getElementById('filterBanner');
     const date = document.getElementById('sessionDate').value;
@@ -1674,6 +1712,7 @@
   }
 
   function goToAppelDate(date) {
+    if (!isTeacher && !isParent) return;
     document.getElementById('sessionDate').value = date;
     statusFilter = 'ALL';
     renderAppel();
@@ -1765,6 +1804,13 @@
           : `<button class="btn btn-warning btn-sm" onclick="toggleEventRegistration(${ev.id})">✋ Inscription</button>`;
       }
 
+      let appelButton = '';
+      if (isTeacher || isParent) {
+        appelButton = `<button class="btn btn-primary btn-sm" onclick="goToAppelDate('${safeDate}')">
+          ${isTeacher ? "📋 Faire l'appel" : "👁️ Voir l'appel"}
+        </button>`;
+      }
+
       return `
       <div id="ev-card-${ev.id}" class="event-item ${ev.exterieur ? 'exterieur' : ''} ${isNext ? 'next-session' : ''}">
         <div class="event-left">
@@ -1783,9 +1829,7 @@
         <div class="event-actions">
           ${parentRegButton}
           ${hasConvoc ? `<button class="btn btn-success btn-sm" onclick="downloadConvoc(${ev.id})">📄 Convocation</button>` : ''}
-          <button class="btn btn-primary btn-sm" onclick="goToAppelDate('${safeDate}')">
-            ${isTeacher ? "📋 Faire l'appel" : "👁️ Voir l'appel"}
-          </button>
+          ${appelButton}
           ${isTeacher ? `<button class="btn btn-outline btn-sm" onclick="openEditEventModal(${ev.id})">✏️ Modifier</button>` : ''}
           ${isTeacher ? `<button class="btn btn-outline btn-sm" onclick="deleteEvent(${ev.id})">🗑️</button>` : ''}
         </div>
@@ -1862,7 +1906,8 @@
 
   Object.assign(window, {
     triggerInstallShortcut, closeInstallModal,
-    openParentLoginModal, closeParentLoginModal, checkParentLogin, logoutParent,
+    openParentLoginModal, closeParentLoginModal, syncDobTextFromSelects,
+    syncDobSelectsFromText, checkParentLogin, logoutParent,
     toggleParentFullCalendar, toggleEventRegistration,
     openLoginModal, closeLoginModal, checkPassword, logoutTeacher, switchTab,
     triggerLogoUpload, handleLogoUpload, handleExcelUpload, setStatusFilter,
