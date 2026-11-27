@@ -73,13 +73,13 @@
 
   .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-  /* ROLE VISIBILITY */
+  /* ROLE & SYNC BADGES */
   .teacher-only { display: none !important; }
   body.teacher-mode .teacher-only { display: inline-flex !important; }
   .teacher-only-block { display: none !important; }
   body.teacher-mode .teacher-only-block { display: block !important; }
 
-  .mode-badge {
+  .mode-badge, .sync-badge {
     padding: 5px 11px;
     border-radius: 999px;
     font-size: 0.78rem;
@@ -438,6 +438,7 @@
   </div>
 
   <div class="header-actions">
+    <span id="syncBadge" class="sync-badge">🔄 Connexion...</span>
     <span id="roleBadge" class="mode-badge">👁️ Élèves / Parents</span>
     <button class="btn btn-glass btn-sm teacher-only" onclick="exportBackup()">💾 Sauvegarder</button>
     <button class="btn btn-glass btn-sm teacher-only" onclick="document.getElementById('backupInput').click()">📂 Restaurer</button>
@@ -448,8 +449,8 @@
 </header>
 
 <div class="publish-bar">
-  <span><strong>📲 Diffusion aux familles (PC, Android & iPhone) :</strong> Après vos modifications, générez le fichier prêt à publier en ligne :</span>
-  <button class="btn btn-success btn-sm" onclick="publishCompleteApp()">📲 Publier la version complète (index.html)</button>
+  <span><strong>☁️ Synchro Firebase active :</strong> Vos modifications sont enregistrées automatiquement dans le cloud. Vous pouvez aussi exporter un fichier HTML autonome :</span>
+  <button class="btn btn-success btn-sm" onclick="publishCompleteApp()">📲 Exporter version complète (index.html)</button>
 </div>
 
 <nav>
@@ -609,7 +610,23 @@
 </script>
 <!-- EMBEDDED_DATA_END -->
 
-<script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCXvQgyVMeJwSAQg8Q1eXnTinokHOfbX78",
+    authDomain: "application-as-181a8.firebaseapp.com",
+    projectId: "application-as-181a8",
+    storageBucket: "application-as-181a8.firebasestorage.app",
+    messagingSenderId: "579596265869",
+    appId: "1:579596265869:web:91546517a79de7efe9b5c4"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const portalDocRef = doc(db, "as_portal", "main_v1");
+
   const STORAGE_KEY = 'as_claude_boucher_data_v1';
   const TEACHER_CODE = 'CB16';
 
@@ -617,7 +634,12 @@
   let statusFilter = 'ALL';
   let tempConvocData = '';
   let tempConvocName = '';
-  let appData = { publishedAt: 0, logo: null, students: [], attendance: {}, events: [] };
+  let appData = { publishedAt: 0, updatedAt: 0, logo: null, students: [], attendance: {}, events: [] };
+
+  function setSyncBadge(text) {
+    const el = document.getElementById('syncBadge');
+    if (el) el.textContent = text;
+  }
 
   function escapeHtml(str) {
     return String(str ?? '').replace(/[&<>"']/g, m => ({
@@ -637,65 +659,118 @@
     return new Date().toISOString().split('T')[0];
   }
 
-  function loadInitialData() {
-    let embedded = { publishedAt: 0, logo: null, students: [], attendance: {}, events: [] };
+  function applyDataState(raw) {
+    if (!raw) return;
+    appData = {
+      publishedAt: raw.publishedAt || 0,
+      updatedAt: raw.updatedAt || 0,
+      logo: raw.logo || null,
+      students: Array.isArray(raw.students) ? raw.students : [],
+      attendance: raw.attendance || {},
+      events: Array.isArray(raw.events) ? raw.events : []
+    };
+    if (appData.logo) showLogo(appData.logo);
+    updateCategoryFilter();
+    renderEvents();
+    renderAppel();
+  }
+
+  function loadLocalFallback() {
+    let embedded = { publishedAt: 0, updatedAt: 0, logo: null, students: [], attendance: {}, events: [] };
     try {
       const el = document.getElementById('embedded-data');
-      if (el && el.textContent.trim()) {
-        embedded = JSON.parse(el.textContent);
-      }
+      if (el && el.textContent.trim()) embedded = JSON.parse(el.textContent);
     } catch (e) {
-      console.error('Erreur lecture embedded-data :', e);
+      console.error('Erreur embedded-data :', e);
     }
 
-    appData = {
-      publishedAt: embedded.publishedAt || 0,
-      logo: embedded.logo || null,
-      students: Array.isArray(embedded.students) ? embedded.students : [],
-      attendance: embedded.attendance || {},
-      events: Array.isArray(embedded.events) ? embedded.events : []
-    };
-
+    let chosen = embedded;
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const local = JSON.parse(saved);
-        // Si le fichier HTML a été republié plus récemment que le cache local, on priorise la publication
-        if (!embedded.publishedAt || (local.savedAt || 0) >= embedded.publishedAt) {
-          if (local.logo) appData.logo = local.logo;
-          if (Array.isArray(local.students) && local.students.length) appData.students = local.students;
-          if (local.attendance && Object.keys(local.attendance).length) {
-            appData.attendance = { ...appData.attendance, ...local.attendance };
-          }
-          if (Array.isArray(local.events) && local.events.length) appData.events = local.events;
+        if ((local.updatedAt || 0) >= (embedded.updatedAt || 0)) {
+          chosen = local;
         }
       }
     } catch (e) {
-      console.warn('Stockage local indisponible.');
+      console.warn('localStorage indisponible.');
     }
+    applyDataState(chosen);
   }
 
-  function saveData() {
+  function saveLocalCache() {
     try {
-      appData.savedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
     } catch (e) {
       console.warn("Impossible d'écrire dans localStorage.");
     }
   }
 
-  function init() {
-    loadInitialData();
+  async function saveData() {
+    appData.updatedAt = Date.now();
+    saveLocalCache();
+    if (!isTeacher) return;
 
+    try {
+      setSyncBadge('☁️ Envoi...');
+      await setDoc(portalDocRef, {
+        publishedAt: appData.publishedAt || 0,
+        updatedAt: appData.updatedAt,
+        logo: appData.logo || null,
+        students: appData.students || [],
+        attendance: appData.attendance || {},
+        events: appData.events || []
+      });
+      setSyncBadge('☁️ Synchronisé');
+    } catch (e) {
+      console.error('Erreur Firestore setDoc :', e);
+      setSyncBadge('📴 Hors ligne (cache)');
+    }
+  }
+
+  async function startFirebaseSync() {
+    try {
+      const snap = await getDoc(portalDocRef);
+      if (snap.exists()) {
+        const remote = snap.data();
+        if ((remote.updatedAt || 0) >= (appData.updatedAt || 0)) {
+          applyDataState(remote);
+          saveLocalCache();
+        } else if (appData.updatedAt > 0) {
+          await setDoc(portalDocRef, appData);
+        }
+      } else if (appData.events.length || appData.students.length) {
+        appData.updatedAt = Date.now();
+        await setDoc(portalDocRef, appData);
+      }
+      setSyncBadge('☁️ Synchronisé');
+
+      onSnapshot(portalDocRef, snapshot => {
+        if (!snapshot.exists()) return;
+        const remote = snapshot.data();
+        if ((remote.updatedAt || 0) > (appData.updatedAt || 0)) {
+          applyDataState(remote);
+          saveLocalCache();
+        }
+        setSyncBadge('☁️ Synchronisé');
+      }, err => {
+        console.warn('Snapshot Firebase :', err);
+        setSyncBadge('📴 Hors ligne');
+      });
+    } catch (e) {
+      console.warn('Connexion Firebase indisponible :', e);
+      setSyncBadge('📴 Hors ligne');
+    }
+  }
+
+  function init() {
+    loadLocalFallback();
     const attDates = Object.keys(appData.attendance || {}).sort();
     document.getElementById('sessionDate').value = attDates.length ? attDates[attDates.length - 1] : getTodayIso();
     document.getElementById('evDate').value = getTodayIso();
-
-    if (appData.logo) showLogo(appData.logo);
-    updateCategoryFilter();
-    renderEvents();
-    renderAppel();
     setTimeout(scrollToNextSession, 200);
+    startFirebaseSync();
   }
 
   function getSportEmoji(title) {
@@ -767,10 +842,10 @@
     const file = event.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = e => {
+    reader.onload = async e => {
       appData.logo = e.target.result;
-      saveData();
       showLogo(appData.logo);
+      await saveData();
     };
     reader.readAsDataURL(file);
     event.target.value = '';
@@ -790,7 +865,7 @@
     if (!file || typeof XLSX === 'undefined') return;
 
     const reader = new FileReader();
-    reader.onload = e => {
+    reader.onload = async e => {
       const data = new Uint8Array(e.target.result);
       const workbook = XLSX.read(data, { type: 'array' });
       const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
@@ -822,10 +897,10 @@
       }).filter(s => s.nom || s.prenom);
 
       appData.students.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
-      saveData();
       updateCategoryFilter();
       renderAppel();
-      alert(`${appData.students.length} élève(s) importé(s) ! Pensez à cliquer sur « Publier la version complète » pour diffuser.`);
+      await saveData();
+      alert(`${appData.students.length} élève(s) importé(s) et synchronisé(s) sur Firebase !`);
     };
     reader.readAsArrayBuffer(file);
     event.target.value = '';
@@ -846,7 +921,7 @@
     renderAppel();
   }
 
-  function setPresence(studentId, status) {
+  async function setPresence(studentId, status) {
     if (!isTeacher) return;
     const date = document.getElementById('sessionDate').value;
     if (!date) return;
@@ -857,8 +932,8 @@
     } else {
       appData.attendance[date][studentId] = status;
     }
-    saveData();
     renderAppel();
+    await saveData();
   }
 
   function getBaseFilteredStudents() {
@@ -980,7 +1055,7 @@
   }
 
   // CALENDRIER & CONVOCATIONS
-  function addEvent() {
+  async function addEvent() {
     if (!isTeacher) return;
     const date = document.getElementById('evDate').value;
     const title = document.getElementById('evTitle').value.trim();
@@ -994,13 +1069,13 @@
 
     appData.events.push({ id: Date.now(), date, title, horaire, exterieur, convocUrl, convocData: '', convocName: '' });
     appData.events.sort((a, b) => a.date.localeCompare(b.date));
-    saveData();
     renderEvents();
 
     document.getElementById('evTitle').value = '';
     document.getElementById('evHoraire').value = '';
     document.getElementById('evConvocUrl').value = '';
     document.getElementById('evExt').checked = false;
+    await saveData();
   }
 
   function openEditEventModal(id) {
@@ -1036,7 +1111,7 @@
     reader.readAsDataURL(file);
   }
 
-  function saveEditedEvent() {
+  async function saveEditedEvent() {
     if (!isTeacher) return;
     const id = Number(document.getElementById('editEvId').value);
     const date = document.getElementById('editEvDate').value;
@@ -1058,8 +1133,8 @@
         convocName: tempConvocName
       };
       appData.events.sort((a, b) => a.date.localeCompare(b.date));
-      saveData();
       renderEvents();
+      await saveData();
     }
     closeEditEventModal();
   }
@@ -1079,12 +1154,12 @@
     }
   }
 
-  function deleteEvent(id) {
+  async function deleteEvent(id) {
     if (!isTeacher) return;
     if (!confirm('Supprimer cette séance ?')) return;
     appData.events = appData.events.filter(e => e.id !== id);
-    saveData();
     renderEvents();
+    await saveData();
   }
 
   function goToAppelDate(date) {
@@ -1150,11 +1225,13 @@
     }).join('');
   }
 
-  // PUBLICATION COMPLETE
+  // EXPORT HTML AUTONOME
   function publishCompleteApp() {
     if (!isTeacher) return;
+    const now = Date.now();
     const payload = {
-      publishedAt: Date.now(),
+      publishedAt: now,
+      updatedAt: now,
       logo: appData.logo,
       students: appData.students,
       attendance: appData.attendance,
@@ -1178,7 +1255,7 @@
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    alert("Le fichier 'index.html' a été généré avec toutes vos données intégrées.");
+    alert("Le fichier autonome 'index.html' a été généré.");
   }
 
   // SAUVEGARDE / RESTAURATION JSON
@@ -1198,16 +1275,13 @@
     const file = event.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = e => {
+    reader.onload = async e => {
       try {
         const parsed = JSON.parse(e.target.result);
-        appData = { ...appData, ...parsed, savedAt: Date.now() };
-        saveData();
-        if (appData.logo) showLogo(appData.logo);
-        updateCategoryFilter();
-        renderEvents();
-        renderAppel();
-        alert('Sauvegarde restaurée avec succès !');
+        appData = { ...appData, ...parsed, updatedAt: Date.now() };
+        applyDataState(appData);
+        await saveData();
+        alert('Sauvegarde restaurée et synchronisée !');
       } catch (err) {
         alert('Fichier de sauvegarde invalide.');
       }
@@ -1215,6 +1289,16 @@
     reader.readAsText(file);
     event.target.value = '';
   }
+
+  // Exposition des gestionnaires pour les attributs HTML inline
+  Object.assign(window, {
+    openLoginModal, closeLoginModal, checkPassword, logoutTeacher, switchTab,
+    triggerLogoUpload, handleLogoUpload, handleExcelUpload, setStatusFilter,
+    setPresence, renderAppel, exportAppelExcel, addEvent, openEditEventModal,
+    closeEditEventModal, handleConvocFileUpload, saveEditedEvent, downloadConvoc,
+    deleteEvent, goToAppelDate, scrollToNextSession, publishCompleteApp,
+    exportBackup, importBackup
+  });
 
   document.addEventListener('DOMContentLoaded', init);
 </script>
