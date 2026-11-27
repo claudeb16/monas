@@ -608,7 +608,7 @@
   </section>
 </main>
 
-<!-- MODAL CONNEXION PARENTS (NOM SAISI + 3 DEROULANTS NAISSANCE) -->
+<!-- MODAL CONNEXION PARENTS -->
 <div id="parentLoginModal" class="modal-backdrop">
   <div class="modal-card">
     <h3>👨‍👩‍👧 Connexion Parents</h3>
@@ -642,7 +642,7 @@
     </p>
     <ul style="font-size:0.84rem; color:#334155; padding-left:18px; line-height:1.5;">
       <li><strong>Android (Chrome) :</strong> appuyez sur les <strong>3 points ⋮</strong> en haut à droite puis sélectionnez <em>« Installer l'application »</em> ou <em>« Ajouter à l'écran d'accueil »</em>.</li>
-      <li><strong>iPhone / iPad (Safari) :</strong> appuyez sur le bouton <strong>Partager</strong> (carré avec flèche vers le haut) puis sur <em>« Sur l'écran d'accueil »</em>.</li>
+      <li><strong>iPhone / iPad (Safari) :</strong> appuyez sur le bouton <strong>Partager</strong> puis sur <em>« Sur l'écran d'accueil »</em>.</li>
     </ul>
     <div style="display:flex; justify-content:flex-end; margin-top:14px;">
       <button class="btn btn-primary" onclick="closeInstallModal()">Compris</button>
@@ -841,7 +841,7 @@
 
     const currentYear = new Date().getFullYear();
     const years = [];
-    for (let y = currentYear - 8; y >= currentYear - 18; y--) {
+    for (let y = currentYear - 5; y >= currentYear - 22; y--) {
       years.push(`<option value="${y}">${y}</option>`);
     }
     yearSel.innerHTML = '<option value="">Année</option>' + years.join('');
@@ -866,6 +866,49 @@
       .replace(/[^a-z0-9\s-]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
+  }
+
+  function extractDobParts(val) {
+    if (!val && val !== 0) return null;
+    if (typeof val === 'number' && typeof XLSX !== 'undefined' && XLSX.SSF) {
+      const parsed = XLSX.SSF.parse_date_code(val);
+      if (parsed && parsed.y && parsed.m && parsed.d) {
+        return {
+          day: String(parsed.d).padStart(2, '0'),
+          month: String(parsed.m).padStart(2, '0'),
+          year: String(parsed.y)
+        };
+      }
+    }
+    const str = String(val).trim();
+    const isoMatch = str.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
+    if (isoMatch) {
+      return {
+        day: isoMatch[3].padStart(2, '0'),
+        month: isoMatch[2].padStart(2, '0'),
+        year: isoMatch[1]
+      };
+    }
+    const frMatch = str.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+    if (frMatch) {
+      let y = frMatch[3];
+      if (y.length === 2) {
+        const numY = Number(y);
+        y = String(numY > 50 ? 1900 + numY : 2000 + numY);
+      }
+      return {
+        day: frMatch[1].padStart(2, '0'),
+        month: frMatch[2].padStart(2, '0'),
+        year: y
+      };
+    }
+    return null;
+  }
+
+  function normalizeDob(val) {
+    const parts = extractDobParts(val);
+    if (parts) return `${parts.year}-${parts.month}-${parts.day}`;
+    return String(val || '').trim();
   }
 
   function getTodayIso() {
@@ -999,26 +1042,6 @@
     return '🏅';
   }
 
-  function normalizeDob(val) {
-    if (!val) return '';
-    if (typeof val === 'number' && typeof XLSX !== 'undefined' && XLSX.SSF) {
-      const parsed = XLSX.SSF.parse_date_code(val);
-      if (parsed && parsed.y && parsed.m && parsed.d) {
-        return `${String(parsed.y).padStart(4, '0')}-${String(parsed.m).padStart(2, '0')}-${String(parsed.d).padStart(2, '0')}`;
-      }
-    }
-    const str = String(val).trim();
-    const isoMatch = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
-    if (isoMatch) {
-      return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
-    }
-    const frMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-    if (frMatch) {
-      return `${frMatch[3]}-${frMatch[2].padStart(2, '0')}-${frMatch[1].padStart(2, '0')}`;
-    }
-    return str;
-  }
-
   // CONNEXION PARENTS (NOM ECRIT + 3 DEROULANTS NAISSANCE)
   function openParentLoginModal() {
     document.getElementById('parentLoginError').style.display = 'none';
@@ -1034,28 +1057,48 @@
     document.getElementById('parentLoginModal').classList.remove('open');
   }
 
+  function isNameMatch(student, rawInput) {
+    const target = normalizeKey(rawInput);
+    if (!target) return false;
+    const nomNorm = normalizeKey(student.nom);
+    const fullNorm = normalizeKey(`${student.nom} ${student.prenom}`);
+    return nomNorm === target || fullNorm === target;
+  }
+
+  function isDobMatch(student, day, month, year) {
+    const parts = extractDobParts(student.dateNaissance || student.dob || '');
+    if (!parts) return false;
+    return parts.day === day && parts.month === month && parts.year === year;
+  }
+
   function checkParentLogin() {
-    const nomInput = normalizeKey(document.getElementById('parentNomInput').value);
+    const rawNom = document.getElementById('parentNomInput').value;
     const day = document.getElementById('parentDobDay').value;
     const month = document.getElementById('parentDobMonth').value;
     const year = document.getElementById('parentDobYear').value;
     const errEl = document.getElementById('parentLoginError');
 
-    if (!nomInput || !day || !month || !year) {
+    if (!normalizeKey(rawNom) || !day || !month || !year) {
       errEl.textContent = "Veuillez saisir le nom et sélectionner le jour, le mois et l'année de naissance.";
       errEl.style.display = 'block';
       return;
     }
 
-    const enteredDob = `${year}-${month}-${day}`;
-    const found = appData.students.find(s => {
-      const stNom = normalizeKey(s.nom);
-      const stDob = normalizeDob(s.dateNaissance || s.dob || '');
-      return stNom === nomInput && stDob === enteredDob;
-    });
+    if (!appData.students.length) {
+      errEl.textContent = "Aucune liste d'élèves inscrits n'est chargée pour le moment.";
+      errEl.style.display = 'block';
+      return;
+    }
+
+    const found = appData.students.find(s =>
+      isNameMatch(s, rawNom) && isDobMatch(s, day, month, year)
+    );
 
     if (!found) {
-      errEl.textContent = "Aucun élève inscrit ne correspond à ce nom et cette date de naissance.";
+      const nameOnlyFound = appData.students.some(s => isNameMatch(s, rawNom));
+      errEl.textContent = nameOnlyFound
+        ? "Le nom correspond à un élève inscrit, mais la date de naissance ne correspond pas."
+        : "Aucun élève inscrit ne correspond à ce nom et cette date de naissance.";
       errEl.style.display = 'block';
       return;
     }
@@ -1074,6 +1117,7 @@
     closeParentLoginModal();
     renderEvents();
     renderAppel();
+    switchTab('appel', document.getElementById('tabAppBtn'));
   }
 
   function logoutParent() {
@@ -1191,7 +1235,7 @@
           if (nk === 'nom' || nk.includes('nom de famille')) nom = String(row[key]).trim();
           else if (nk.includes('prenom')) prenom = String(row[key]).trim();
           else if (nk.includes('categ') || nk === 'cat') categorie = String(row[key]).trim();
-          else if (nk.includes('naissance') || nk.includes('dob') || nk.includes('anniversaire')) {
+          else if (nk.includes('naissance') || nk.includes('dob') || nk.includes('anniversaire') || nk.includes('ne le')) {
             dateNaissance = normalizeDob(row[key]);
           }
         }
@@ -1420,9 +1464,13 @@
       banner.innerHTML = `<span>❌ Affichage uniquement des ABSENTS (${displayedList.length})</span>
         <button class="btn btn-outline btn-sm" onclick="setStatusFilter('ALL')">Tout afficher</button>`;
     } else if (isParent) {
+      const childSt = parentStudent ? (dayAtt[parentStudent.id] || '') : '';
+      const childBadge = parentStudent
+        ? ` — ${escapeHtml(parentStudent.nom.slice(0, 3))} ${escapeHtml(parentStudent.prenom)} : ${childSt === 'P' ? '✅ Présent' : (childSt === 'A' ? '❌ Absent' : 'Non pointé à cette date')}`
+        : '';
       banner.style.display = 'flex';
       banner.className = 'active-filter-banner info-mode';
-      banner.innerHTML = `<span>👨‍👩‍👧 Vue Parents : présents et absents pointés (${displayedList.length})</span>`;
+      banner.innerHTML = `<span>👨‍👩‍👧 Présents et absents pointés (${displayedList.length})${childBadge}</span>`;
     } else {
       banner.style.display = 'none';
     }
@@ -1435,6 +1483,7 @@
     const rowsHtml = displayedList.map(s => {
       const status = dayAtt[s.id] || '';
       const safeId = escapeHtml(s.id);
+      const isOwnChild = isParent && parentStudent && s.id === parentStudent.id;
       let actionCell = '';
       if (isTeacher) {
         actionCell = `
@@ -1449,10 +1498,10 @@
       }
 
       const identityHtml = isParent
-        ? `<strong>${escapeHtml(formatStudentDisplayName(s))}</strong>`
+        ? `<strong style="${isOwnChild ? 'color:var(--primary);' : ''}">${escapeHtml(formatStudentDisplayName(s))}</strong>`
         : formatStudentDisplayName(s);
 
-      return `<tr>
+      return `<tr style="${isOwnChild ? 'background:#eff6ff;' : ''}">
         <td>${identityHtml}</td>
         <td>${escapeHtml(s.prenom)}</td>
         <td><span class="badge-cat">${escapeHtml(s.categorie)}</span></td>
