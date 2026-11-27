@@ -456,6 +456,7 @@
     display: grid;
     grid-template-columns: 1fr 1.3fr 1fr;
     gap: 6px;
+    margin-top: 6px;
   }
 
   .empty-state { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 0.88rem; }
@@ -623,10 +624,7 @@
     </div>
     <div class="form-group">
       <label for="parentDobExact">Date de naissance (jj/mm/aaaa)</label>
-      <input type="text" id="parentDobExact" placeholder="jj/mm/aaaa" maxlength="10" oninput="syncDobSelectsFromText()" onkeydown="if(event.key==='Enter') checkParentLogin()">
-    </div>
-    <div class="form-group">
-      <label>Sélection rapide (jj / mm / aaaa)</label>
+      <input type="text" id="parentDobExact" placeholder="jj/mm/aaaa" inputmode="numeric" maxlength="10" oninput="onDobTyping(this)" onkeydown="if(event.key==='Enter') checkParentLogin()">
       <div class="dob-row">
         <select id="parentDobDay" aria-label="Jour (jj)" onchange="syncDobTextFromSelects()"></select>
         <select id="parentDobMonth" aria-label="Mois (mm)" onchange="syncDobTextFromSelects()"></select>
@@ -855,6 +853,27 @@
     yearSel.innerHTML = '<option value="">aaaa</option>' + years.join('');
   }
 
+  function onDobTyping(input) {
+    const digits = input.value.replace(/\D/g, '').slice(0, 8);
+    let formatted = digits;
+    if (digits.length > 4) {
+      formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+    } else if (digits.length > 2) {
+      formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    }
+    input.value = formatted;
+
+    const parts = parseDobToParts(formatted);
+    if (parts) {
+      const daySel = document.getElementById('parentDobDay');
+      const monthSel = document.getElementById('parentDobMonth');
+      const yearSel = document.getElementById('parentDobYear');
+      if ([...daySel.options].some(o => o.value === parts.j)) daySel.value = parts.j;
+      if ([...monthSel.options].some(o => o.value === parts.m)) monthSel.value = parts.m;
+      if ([...yearSel.options].some(o => o.value === parts.a)) yearSel.value = parts.a;
+    }
+  }
+
   function syncDobTextFromSelects() {
     const j = document.getElementById('parentDobDay').value;
     const m = document.getElementById('parentDobMonth').value;
@@ -862,17 +881,6 @@
     if (j && m && a) {
       document.getElementById('parentDobExact').value = `${j}/${m}/${a}`;
     }
-  }
-
-  function syncDobSelectsFromText() {
-    const parts = parseDobToParts(document.getElementById('parentDobExact').value);
-    if (!parts) return;
-    const daySel = document.getElementById('parentDobDay');
-    const monthSel = document.getElementById('parentDobMonth');
-    const yearSel = document.getElementById('parentDobYear');
-    if ([...daySel.options].some(o => o.value === parts.j)) daySel.value = parts.j;
-    if ([...monthSel.options].some(o => o.value === parts.m)) monthSel.value = parts.m;
-    if ([...yearSel.options].some(o => o.value === parts.a)) yearSel.value = parts.a;
   }
 
   function setSyncBadge(text) {
@@ -900,15 +908,34 @@
   function parseDobToParts(val) {
     if (!val && val !== 0) return null;
 
-    if (typeof val === 'number' && typeof XLSX !== 'undefined' && XLSX.SSF) {
-      const parsed = XLSX.SSF.parse_date_code(val);
-      if (parsed && parsed.y && parsed.m && parsed.d) {
+    if (typeof val === 'number' && val > 20000 && val < 60000) {
+      if (typeof XLSX !== 'undefined' && XLSX.SSF) {
+        const parsed = XLSX.SSF.parse_date_code(val);
+        if (parsed && parsed.y && parsed.m && parsed.d) {
+          return {
+            j: String(parsed.d).padStart(2, '0'),
+            m: String(parsed.m).padStart(2, '0'),
+            a: String(parsed.y).padStart(4, '0')
+          };
+        }
+      }
+      const utcDays = Math.floor(val - 25569);
+      const dt = new Date(utcDays * 86400 * 1000);
+      if (!isNaN(dt.getTime())) {
         return {
-          j: String(parsed.d).padStart(2, '0'),
-          m: String(parsed.m).padStart(2, '0'),
-          a: String(parsed.y).padStart(4, '0')
+          j: String(dt.getUTCDate()).padStart(2, '0'),
+          m: String(dt.getUTCMonth() + 1).padStart(2, '0'),
+          a: String(dt.getUTCFullYear()).padStart(4, '0')
         };
       }
+    }
+
+    if (val instanceof Date && !isNaN(val.getTime())) {
+      return {
+        j: String(val.getDate()).padStart(2, '0'),
+        m: String(val.getMonth() + 1).padStart(2, '0'),
+        a: String(val.getFullYear()).padStart(4, '0')
+      };
     }
 
     const str = String(val).trim();
@@ -940,7 +967,7 @@
 
   function formatDobJjMmAaaa(val) {
     const parts = parseDobToParts(val);
-    if (!parts) return String(val || '').trim();
+    if (!parts) return '';
     return `${parts.j}/${parts.m}/${parts.a}`;
   }
 
@@ -1096,12 +1123,19 @@
     if (!target) return false;
     const nomNorm = normalizeKey(student.nom);
     const fullNorm = normalizeKey(`${student.nom} ${student.prenom}`);
-    return nomNorm === target || fullNorm === target;
+    const revNorm = normalizeKey(`${student.prenom} ${student.nom}`);
+    return nomNorm === target || fullNorm === target || revNorm === target;
   }
 
   function checkParentLogin() {
     const rawNom = document.getElementById('parentNomInput').value;
-    const rawDob = document.getElementById('parentDobExact').value.trim();
+    let rawDob = document.getElementById('parentDobExact').value.trim();
+    if (!rawDob) {
+      const j = document.getElementById('parentDobDay').value;
+      const m = document.getElementById('parentDobMonth').value;
+      const a = document.getElementById('parentDobYear').value;
+      if (j && m && a) rawDob = `${j}/${m}/${a}`;
+    }
     const errEl = document.getElementById('parentLoginError');
 
     const dobFormatted = formatDobJjMmAaaa(rawDob);
@@ -1117,16 +1151,18 @@
       return;
     }
 
-    const found = appData.students.find(s => {
-      const studentDob = formatDobJjMmAaaa(s.dateNaissance || s.dob || '');
-      return isNameMatch(s, rawNom) && studentDob === dobFormatted;
-    });
+    const matchingByName = appData.students.filter(s => isNameMatch(s, rawNom));
+    const found = matchingByName.find(s => formatDobJjMmAaaa(s.dateNaissance || s.dob || '') === dobFormatted);
 
     if (!found) {
-      const nameOnlyFound = appData.students.some(s => isNameMatch(s, rawNom));
-      errEl.textContent = nameOnlyFound
-        ? `Nom trouvé, mais la date (${dobFormatted}) ne correspond pas au fichier inscrit.`
-        : "Aucun élève inscrit ne correspond à ce nom et cette date de naissance.";
+      if (matchingByName.length) {
+        const hasAnyDob = matchingByName.some(s => Boolean(formatDobJjMmAaaa(s.dateNaissance || s.dob || '')));
+        errEl.textContent = hasAnyDob
+          ? `Le nom est reconnu, mais la date (${dobFormatted}) ne correspond pas au fichier inscrit.`
+          : "Le nom est reconnu, mais aucune date de naissance n'a été importée pour cet élève (l'enseignant doit réimporter le fichier Excel avec la colonne Date de naissance).";
+      } else {
+        errEl.textContent = "Aucun élève inscrit ne correspond à ce nom et cette date de naissance.";
+      }
       errEl.style.display = 'block';
       return;
     }
@@ -1247,7 +1283,7 @@
     if (svg) svg.style.display = 'none';
   }
 
-  // IMPORT EXCEL
+  // IMPORT EXCEL (DETECTION PRECISE DE LA DATE DE NAISSANCE EN jj/mm/aaaa)
   function handleExcelUpload(event) {
     if (!isTeacher) return;
     const file = event.target.files?.[0];
@@ -1256,31 +1292,63 @@
     const reader = new FileReader();
     reader.onload = async e => {
       const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, { type: 'array' });
+      const workbook = XLSX.read(data, { type: 'array', cellDates: false });
       const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+      const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '', raw: true });
       if (!rows.length) {
         alert('Le fichier semble vide.');
         return;
       }
 
+      let dobFoundCount = 0;
+
       appData.students = rows.map((row, idx) => {
         let nom = '', prenom = '', categorie = '', dateNaissance = '';
         for (const key of Object.keys(row)) {
           const nk = normalizeKey(key);
-          if (nk === 'nom' || nk.includes('nom de famille')) nom = String(row[key]).trim();
-          else if (nk.includes('prenom')) prenom = String(row[key]).trim();
-          else if (nk.includes('categ') || nk === 'cat') categorie = String(row[key]).trim();
-          else if (nk.includes('naissance') || nk.includes('dob') || nk.includes('anniversaire') || nk.includes('ne le') || nk.includes('date')) {
+          if (nk === 'nom' || nk.includes('nom de famille')) {
+            nom = String(row[key]).trim();
+          } else if (nk.includes('prenom')) {
+            prenom = String(row[key]).trim();
+          } else if (nk.includes('categ') || nk === 'cat') {
+            categorie = String(row[key]).trim();
+          } else if (
+            nk.includes('naissance') ||
+            nk.includes('naiss') ||
+            nk === 'ddn' ||
+            nk.includes('ne le') ||
+            nk.includes('nee le') ||
+            nk.includes('anniv') ||
+            nk === 'dob'
+          ) {
             const formatted = formatDobJjMmAaaa(row[key]);
             if (formatted) dateNaissance = formatted;
           }
         }
+
+        // Secours si l'intitulé de colonne contient "date" (hors "inscription") ou n'a pas de mot-clé standard
+        if (!dateNaissance) {
+          for (const key of Object.keys(row)) {
+            const nk = normalizeKey(key);
+            if (nk.includes('inscrip')) continue;
+            const formatted = formatDobJjMmAaaa(row[key]);
+            if (formatted) {
+              const year = Number(formatted.split('/')[2]);
+              if (year >= 2005 && year <= 2020) {
+                dateNaissance = formatted;
+                break;
+              }
+            }
+          }
+        }
+
         const vals = Object.values(row);
         if (!nom && vals[0] !== undefined) nom = String(vals[0]).trim();
         if (!prenom && vals[1] !== undefined) prenom = String(vals[1]).trim();
         if (!categorie && vals[2] !== undefined) categorie = String(vals[2]).trim();
         if (!dateNaissance && vals[3] !== undefined) dateNaissance = formatDobJjMmAaaa(vals[3]);
+
+        if (dateNaissance) dobFoundCount++;
 
         return {
           id: `st_${idx}_${normalizeKey(nom)}_${normalizeKey(prenom)}`,
@@ -1296,7 +1364,7 @@
       renderAppel();
       renderStats();
       await saveData(true);
-      alert(`${appData.students.length} élève(s) importé(s) et synchronisé(s) !`);
+      alert(`${appData.students.length} élève(s) importé(s) (${dobFoundCount} date(s) de naissance détectée(s) au format jj/mm/aaaa) !`);
     };
     reader.readAsArrayBuffer(file);
     event.target.value = '';
@@ -1906,8 +1974,8 @@
 
   Object.assign(window, {
     triggerInstallShortcut, closeInstallModal,
-    openParentLoginModal, closeParentLoginModal, syncDobTextFromSelects,
-    syncDobSelectsFromText, checkParentLogin, logoutParent,
+    openParentLoginModal, closeParentLoginModal, onDobTyping, syncDobTextFromSelects,
+    checkParentLogin, logoutParent,
     toggleParentFullCalendar, toggleEventRegistration,
     openLoginModal, closeLoginModal, checkPassword, logoutTeacher, switchTab,
     triggerLogoUpload, handleLogoUpload, handleExcelUpload, setStatusFilter,
