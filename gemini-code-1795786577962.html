@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AS Collège Claude Boucher - Portail Élèves & Enseignant</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js" defer></script>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #2563eb;
+    --accent: #f59e0b;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --radius: 12px;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 48px;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: #fff;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; }
+
+  .logo-box {
+    width: 58px;
+    height: 58px;
+    background: #fff;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    flex-shrink: 0;
+  }
+
+  body.teacher-mode .logo-box {
+    cursor: pointer;
+    border: 2px dashed #cbd5e1;
+  }
+
+  .logo-box img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+  .logo-placeholder { font-size: 11px; color: var(--primary); text-align: center; font-weight: 800; padding: 4px; }
+  .brand-text h1 { margin: 0; font-size: 1.2rem; letter-spacing: -0.3px; }
+  .brand-text p { margin: 2px 0 0; font-size: 0.85rem; opacity: 0.92; }
+
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  /* ROLE VISIBILITY */
+  .teacher-only { display: none !important; }
+  body.teacher-mode .teacher-only { display: inline-flex !important; }
+  .teacher-only-block { display: none !important; }
+  body.teacher-mode .teacher-only-block { display: block !important; }
+
+  .mode-badge {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+  }
+  body.teacher-mode .mode-badge { background: var(--accent); color: var(--text); }
+
+  /* PUBLISH BANNER */
+  .publish-bar {
+    background: #fef3c7;
+    border-bottom: 1px solid #fcd34d;
+    padding: 10px 18px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: #92400e;
+  }
+  body.teacher-mode .publish-bar { display: flex; }
+
+  /* NAVIGATION */
+  nav {
+    display: flex;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 12px;
+    gap: 4px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+
+  .tab-btn {
+    flex: 1;
+    max-width: 260px;
+    padding: 14px 12px;
+    border: none;
+    background: none;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+    text-align: center;
+  }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  /* CONTAINER */
+  main { max-width: 1050px; margin: 18px auto; padding: 0 12px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+
+  /* CONTROLS & BUTTONS */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+  }
+  @media (min-width: 768px) {
+    .filters { width: auto; }
+  }
+
+  input[type="text"], input[type="date"], input[type="password"], input[type="url"], select {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: #fff;
+    min-height: 42px;
+  }
+
+  .btn {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.88rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: opacity 0.15s, background-color 0.15s;
+    min-height: 40px;
+    text-decoration: none;
+  }
+  .btn:active { transform: scale(0.99); }
+  .btn-primary { background: var(--primary-light); color: #fff; }
+  .btn-primary:hover { background: var(--primary); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-warning { background: var(--accent); color: var(--text); }
+  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-glass { background: rgba(255, 255, 255, 0.18); color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); }
+  .btn-sm { padding: 7px 11px; font-size: 0.82rem; min-height: 34px; }
+
+  /* STATS FILTRABLES */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .stat-box {
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+    user-select: none;
+  }
+  .stat-box.active-all { border-color: var(--primary-light); background: #eff6ff; }
+  .stat-box.active-present { border-color: var(--success); background: #f0fdf4; }
+  .stat-box.active-absent { border-color: var(--danger); background: #fef2f2; }
+  .stat-num { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
+  .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+
+  .active-filter-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+  .active-filter-banner.absent-mode {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #fca5a5;
+  }
+
+  /* TABLE APPEL RESPONSIVE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+  th { background: #f8fafc; font-size: 0.8rem; text-transform: uppercase; color: var(--muted); }
+
+  .badge-cat {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: #e0e7ff;
+    color: var(--primary);
+  }
+
+  .status-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .status-pill.present { background: #dcfce7; color: #166534; }
+  .status-pill.absent { background: #fee2e2; color: #991b1b; }
+  .status-pill.none { background: #f1f5f9; color: var(--muted); }
+
+  .presence-toggle {
+    display: inline-flex;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .p-btn {
+    padding: 8px 12px;
+    border: none;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.82rem;
+    background: #fff;
+    color: var(--muted);
+  }
+  .p-btn.present.active { background: var(--success); color: #fff; }
+  .p-btn.absent.active { background: var(--danger); color: #fff; }
+
+  /* CALENDRIER */
+  .legend-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-size: 0.86rem;
+  }
+
+  .legend-swatch {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background: #e2e8f0;
+    border: 1px solid #94a3b8;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .event-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    background: #fff;
+    border-left: 5px solid var(--primary-light);
+    scroll-margin-top: 72px;
+  }
+
+  .event-item.exterieur {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+    border-left: 5px solid #475569;
+  }
+
+  .event-item.next-session {
+    border: 2px solid var(--accent);
+    border-left: 6px solid var(--accent);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.18);
+  }
+
+  .event-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 240px; }
+
+  .sport-icon-box {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius);
+    background: linear-gradient(145deg, #ffffff, #e2e8f0);
+    box-shadow: 0 3px 6px rgba(15, 23, 42, 0.1), inset 0 1px 0 #ffffff;
+    border: 1px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+
+  .badge-ext {
+    display: inline-block;
+    background: #475569;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    margin-left: 6px;
+  }
+
+  .badge-next {
+    display: inline-block;
+    background: var(--accent);
+    color: var(--text);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    margin-left: 6px;
+  }
+
+  .event-date { font-weight: 800; color: var(--primary); font-size: 0.98rem; }
+  .event-title { font-weight: 700; font-size: 1rem; margin: 3px 0; }
+  .event-meta { font-size: 0.86rem; color: #334155; }
+  .event-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* MODALS */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px;
+    max-width: 440px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  }
+  .modal-card h3 { margin-top: 0; color: var(--primary); }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+  .form-group input[type="text"],
+  .form-group input[type="date"],
+  .form-group input[type="url"],
+  .form-group input[type="file"] { width: 100%; }
+
+  .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-box" onclick="triggerLogoUpload()" title="Logo AS Collège Claude Boucher">
+      <img id="logoImg" style="display:none;" alt="Logo AS">
+      <span id="logoPlaceholder" class="logo-placeholder">AS CB</span>
+      <input type="file" id="logoInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)">
+    </div>
+    <div class="brand-text">
+      <h1>AS Collège Claude Boucher</h1>
+      <p>Calendrier des mercredis & suivi des présences</p>
+    </div>
+  </div>
+
+  <div class="header-actions">
+    <span id="roleBadge" class="mode-badge">👁️ Élèves / Parents</span>
+    <button class="btn btn-glass btn-sm teacher-only" onclick="exportBackup()">💾 Sauvegarder</button>
+    <button class="btn btn-glass btn-sm teacher-only" onclick="document.getElementById('backupInput').click()">📂 Restaurer</button>
+    <input type="file" id="backupInput" accept=".json" style="display:none;" onchange="importBackup(event)">
+    <button id="loginBtn" class="btn btn-warning btn-sm" onclick="openLoginModal()">🔒 Enseignant</button>
+    <button id="logoutBtn" class="btn btn-glass btn-sm teacher-only" onclick="logoutTeacher()">🔓 Verrouiller</button>
+  </div>
+</header>
+
+<div class="publish-bar">
+  <span><strong>📲 Diffusion aux familles (PC, Android & iPhone) :</strong> Après vos modifications, générez le fichier prêt à publier en ligne :</span>
+  <button class="btn btn-success btn-sm" onclick="publishCompleteApp()">📲 Publier la version complète (index.html)</button>
+</div>
+
+<nav>
+  <button class="tab-btn active" id="tabCalBtn" onclick="switchTab('calendrier', this)">📅 Calendrier</button>
+  <button class="tab-btn" id="tabAppBtn" onclick="switchTab('appel', this)">📋 Appel / Présences</button>
+</nav>
+
+<main>
+  <!-- SECTION CALENDRIER -->
+  <section id="calendrier" class="section active">
+    <div class="card teacher-only-block">
+      <h3 style="margin-top:0;">Ajouter une séance au programme</h3>
+      <div class="filters">
+        <input type="date" id="evDate">
+        <input type="text" id="evTitle" placeholder="Activité / Compétition" style="flex:1; min-width:200px;">
+        <input type="text" id="evHoraire" placeholder="Horaires (ex: 13h15/16h30)" style="width:180px;">
+        <input type="url" id="evConvocUrl" placeholder="Lien convocation (optionnel)" style="flex:1; min-width:200px;">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.88rem; cursor:pointer;">
+          <input type="checkbox" id="evExt"> Hors collège (gris)
+        </label>
+        <button class="btn btn-primary" onclick="addEvent()">+ Ajouter</button>
+      </div>
+    </div>
+
+    <div class="legend-box">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="legend-swatch"></span>
+        <span><strong>Mercredis en gris :</strong> hors collège (sur autorisation parentale).</span>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="scrollToNextSession()">🎯 Prochaine séance</button>
+    </div>
+
+    <div id="eventsList"></div>
+  </section>
+
+  <!-- SECTION APPEL -->
+  <section id="appel" class="section">
+    <div class="card">
+      <div class="toolbar">
+        <div class="filters">
+          <label for="sessionDate"><strong>Date :</strong></label>
+          <input type="date" id="sessionDate" onchange="renderAppel()">
+          <select id="filterCategorie" onchange="renderAppel()">
+            <option value="">Toutes les catégories</option>
+          </select>
+          <input type="text" id="searchInput" placeholder="Rechercher un élève..." oninput="renderAppel()">
+        </div>
+        <div class="filters teacher-only">
+          <button class="btn btn-primary btn-sm" onclick="document.getElementById('excelInput').click()">📥 Importer Excel</button>
+          <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelUpload(event)">
+          <button class="btn btn-success btn-sm" onclick="exportAppelExcel()">📤 Exporter Excel</button>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-box active-all" id="boxAll" onclick="setStatusFilter('ALL')">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-label">Inscrits</div>
+        </div>
+        <div class="stat-box" id="boxPresents" onclick="setStatusFilter('P')">
+          <div class="stat-num" style="color:var(--success);" id="statPresents">0</div>
+          <div class="stat-label">✅ Présents</div>
+        </div>
+        <div class="stat-box" id="boxAbsents" onclick="setStatusFilter('A')">
+          <div class="stat-num" style="color:var(--danger);" id="statAbsents">0</div>
+          <div class="stat-label">❌ Absents</div>
+        </div>
+      </div>
+
+      <div id="filterBanner" style="display:none;"></div>
+      <div id="studentsContainer" class="table-wrap"></div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL MOT DE PASSE -->
+<div id="loginModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h3>🔒 Accès Enseignant EPS</h3>
+    <p style="font-size:0.9rem; color:var(--muted);">Saisissez le code enseignant pour gérer l'appel, les convocations et le calendrier.</p>
+    <input type="password" id="teacherPwd" placeholder="Mot de passe" style="width:100%; margin-bottom:12px;" onkeydown="if(event.key==='Enter') checkPassword()">
+    <p id="pwdError" style="color:var(--danger); font-size:0.85rem; margin:0 0 12px; display:none;">Mot de passe incorrect.</p>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-outline" onclick="closeLoginModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="checkPassword()">Valider</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MODIFICATION EVENEMENT + CONVOCATION -->
+<div id="editEventModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h3>✏️ Modifier la séance & la convocation</h3>
+    <input type="hidden" id="editEvId">
+    <div class="form-group">
+      <label for="editEvDate">Date</label>
+      <input type="date" id="editEvDate">
+    </div>
+    <div class="form-group">
+      <label for="editEvTitle">Activité / Compétition</label>
+      <input type="text" id="editEvTitle">
+    </div>
+    <div class="form-group">
+      <label for="editEvHoraire">Horaires</label>
+      <input type="text" id="editEvHoraire" placeholder="ex: 13h15/16h30">
+    </div>
+    <div class="form-group">
+      <label for="editEvConvocUrl">Lien web de la convocation (Google Drive, ENT...)</label>
+      <input type="url" id="editEvConvocUrl" placeholder="https://...">
+    </div>
+    <div class="form-group">
+      <label for="editEvConvocFile">Ou joindre un fichier convocation (PDF, Image...)</label>
+      <input type="file" id="editEvConvocFile" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" onchange="handleConvocFileUpload(event)">
+      <div id="currentConvocInfo" style="font-size:0.8rem; color:var(--success); margin-top:4px;"></div>
+    </div>
+    <div class="form-group">
+      <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-weight:600;">
+        <input type="checkbox" id="editEvExt"> En dehors du collège (fond gris)
+      </label>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+      <button class="btn btn-outline" onclick="closeEditEventModal()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveEditedEvent()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- EMBEDDED_DATA_START -->
+<script id="embedded-data" type="application/json">
+{
+  "publishedAt": 0,
+  "logo": null,
+  "students": [],
+  "attendance": {},
+  "events": [
+    { "id": 101, "date": "2026-09-09", "title": "Présentation de l'AS et activités sportives variées", "horaire": "13h15/15h30", "exterieur": false, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 102, "date": "2026-09-16", "title": "RUN & BIKE sur les bords de Charente", "horaire": "13h/16h30", "exterieur": true, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 103, "date": "2026-09-23", "title": "FUTSAL HANDBALL entrainement", "horaire": "13h30/15h30", "exterieur": false, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 104, "date": "2026-09-23", "title": "Jeux des collèges 4ème 3ème", "horaire": "8h30/19h", "exterieur": true, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 105, "date": "2026-10-07", "title": "Championnat FUTSAL", "horaire": "13h15/16h30", "exterieur": true, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 106, "date": "2026-10-14", "title": "Championnat handball", "horaire": "13h30/16h30", "exterieur": true, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 107, "date": "2026-10-30", "title": "FUTSAL HANDBALL entrainement", "horaire": "13h15/15h30", "exterieur": false, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 108, "date": "2026-11-04", "title": "CROSS District — Rouillac", "horaire": "13h15/17h15", "exterieur": true, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 109, "date": "2026-11-18", "title": "Championnat FUTSAL", "horaire": "13h15/16h30", "exterieur": true, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 110, "date": "2026-11-25", "title": "CROSS Départemental", "horaire": "12h15/18h", "exterieur": true, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 111, "date": "2026-12-02", "title": "Tournoi Ultimate", "horaire": "13h15/16h30", "exterieur": true, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 112, "date": "2026-12-09", "title": "Tournoi Badminton", "horaire": "13h15/16h30", "exterieur": true, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 113, "date": "2026-12-16", "title": "Formation arbitre futsal ou handball", "horaire": "13h/16h30", "exterieur": false, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 114, "date": "2026-01-06", "title": "FUTSAL entrainement", "horaire": "13h15/15h30", "exterieur": false, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 115, "date": "2026-01-13", "title": "À déterminer", "horaire": "13h15/15h30", "exterieur": false, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 116, "date": "2026-01-20", "title": "Championnat FUTSAL", "horaire": "13h15/16h30", "exterieur": true, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 117, "date": "2026-01-27", "title": "SWIMFUN", "horaire": "13h15/16h30", "exterieur": true, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 118, "date": "2026-02-03", "title": "À déterminer", "horaire": "13h15/15h30", "exterieur": false, "convocUrl": "", "convocData": "", "convocName": "" },
+    { "id": 119, "date": "2026-02-10", "title": "1/2 FINALE FUTSAL — Angoulême", "horaire": "À déterminer", "exterieur": true, "convocUrl": "", "convocData": "", "convocName": "" }
+  ]
+}
+</script>
+<!-- EMBEDDED_DATA_END -->
+
+<script>
+  const STORAGE_KEY = 'as_claude_boucher_data_v1';
+  const TEACHER_CODE = 'CB16';
+
+  let isTeacher = false;
+  let statusFilter = 'ALL';
+  let tempConvocData = '';
+  let tempConvocName = '';
+  let appData = { publishedAt: 0, logo: null, students: [], attendance: {}, events: [] };
+
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  function normalizeKey(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  function getTodayIso() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  function loadInitialData() {
+    let embedded = { publishedAt: 0, logo: null, students: [], attendance: {}, events: [] };
+    try {
+      const el = document.getElementById('embedded-data');
+      if (el && el.textContent.trim()) {
+        embedded = JSON.parse(el.textContent);
+      }
+    } catch (e) {
+      console.error('Erreur lecture embedded-data :', e);
+    }
+
+    appData = {
+      publishedAt: embedded.publishedAt || 0,
+      logo: embedded.logo || null,
+      students: Array.isArray(embedded.students) ? embedded.students : [],
+      attendance: embedded.attendance || {},
+      events: Array.isArray(embedded.events) ? embedded.events : []
+    };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const local = JSON.parse(saved);
+        // Si le fichier HTML a été republié plus récemment que le cache local, on priorise la publication
+        if (!embedded.publishedAt || (local.savedAt || 0) >= embedded.publishedAt) {
+          if (local.logo) appData.logo = local.logo;
+          if (Array.isArray(local.students) && local.students.length) appData.students = local.students;
+          if (local.attendance && Object.keys(local.attendance).length) {
+            appData.attendance = { ...appData.attendance, ...local.attendance };
+          }
+          if (Array.isArray(local.events) && local.events.length) appData.events = local.events;
+        }
+      }
+    } catch (e) {
+      console.warn('Stockage local indisponible.');
+    }
+  }
+
+  function saveData() {
+    try {
+      appData.savedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    } catch (e) {
+      console.warn("Impossible d'écrire dans localStorage.");
+    }
+  }
+
+  function init() {
+    loadInitialData();
+
+    const attDates = Object.keys(appData.attendance || {}).sort();
+    document.getElementById('sessionDate').value = attDates.length ? attDates[attDates.length - 1] : getTodayIso();
+    document.getElementById('evDate').value = getTodayIso();
+
+    if (appData.logo) showLogo(appData.logo);
+    updateCategoryFilter();
+    renderEvents();
+    renderAppel();
+    setTimeout(scrollToNextSession, 200);
+  }
+
+  function getSportEmoji(title) {
+    const t = normalizeKey(title);
+    if (t.includes('futsal') || t.includes('foot')) return '⚽';
+    if (t.includes('hand')) return '🤾';
+    if (t.includes('run') || t.includes('bike') || t.includes('vtt')) return '🚵';
+    if (t.includes('cross') || t.includes('course')) return '🏃';
+    if (t.includes('ultimate')) return '🥏';
+    if (t.includes('badminton')) return '🏸';
+    if (t.includes('swim') || t.includes('natation')) return '🏊';
+    if (t.includes('arbitre') || t.includes('formation')) return '🟨';
+    if (t.includes('jeux')) return '🏆';
+    return '🏅';
+  }
+
+  // ROLES
+  function openLoginModal() {
+    document.getElementById('pwdError').style.display = 'none';
+    const input = document.getElementById('teacherPwd');
+    input.value = '';
+    document.getElementById('loginModal').classList.add('open');
+    setTimeout(() => input.focus(), 50);
+  }
+
+  function closeLoginModal() {
+    document.getElementById('loginModal').classList.remove('open');
+  }
+
+  function checkPassword() {
+    if (document.getElementById('teacherPwd').value.trim() === TEACHER_CODE) {
+      isTeacher = true;
+      document.body.classList.add('teacher-mode');
+      document.getElementById('roleBadge').textContent = '👨‍🏫 Enseignant';
+      document.getElementById('loginBtn').style.display = 'none';
+      if (!appData.logo) document.getElementById('logoPlaceholder').textContent = '+ Logo';
+      closeLoginModal();
+      renderEvents();
+      renderAppel();
+    } else {
+      document.getElementById('pwdError').style.display = 'block';
+    }
+  }
+
+  function logoutTeacher() {
+    isTeacher = false;
+    document.body.classList.remove('teacher-mode');
+    document.getElementById('roleBadge').textContent = '👁️ Élèves / Parents';
+    document.getElementById('loginBtn').style.display = 'inline-flex';
+    if (!appData.logo) document.getElementById('logoPlaceholder').textContent = 'AS CB';
+    renderEvents();
+    renderAppel();
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+    if (tabId === 'calendrier') setTimeout(scrollToNextSession, 100);
+  }
+
+  // LOGO
+  function triggerLogoUpload() {
+    if (isTeacher) document.getElementById('logoInput').click();
+  }
+
+  function handleLogoUpload(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      appData.logo = e.target.result;
+      saveData();
+      showLogo(appData.logo);
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  }
+
+  function showLogo(src) {
+    const img = document.getElementById('logoImg');
+    img.src = src;
+    img.style.display = 'block';
+    document.getElementById('logoPlaceholder').style.display = 'none';
+  }
+
+  // IMPORT EXCEL
+  function handleExcelUpload(event) {
+    if (!isTeacher) return;
+    const file = event.target.files?.[0];
+    if (!file || typeof XLSX === 'undefined') return;
+
+    const reader = new FileReader();
+    reader.onload = e => {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+      if (!rows.length) {
+        alert('Le fichier semble vide.');
+        return;
+      }
+
+      appData.students = rows.map((row, idx) => {
+        let nom = '', prenom = '', categorie = '';
+        for (const key of Object.keys(row)) {
+          const nk = normalizeKey(key);
+          if (nk === 'nom' || nk.includes('nom de famille')) nom = String(row[key]).trim();
+          else if (nk.includes('prenom')) prenom = String(row[key]).trim();
+          else if (nk.includes('categ') || nk === 'cat') categorie = String(row[key]).trim();
+        }
+        const vals = Object.values(row);
+        if (!nom && vals[0] !== undefined) nom = String(vals[0]).trim();
+        if (!prenom && vals[1] !== undefined) prenom = String(vals[1]).trim();
+        if (!categorie && vals[2] !== undefined) categorie = String(vals[2]).trim();
+
+        return {
+          id: `st_${idx}_${normalizeKey(nom)}_${normalizeKey(prenom)}`,
+          nom: nom.toUpperCase(),
+          prenom,
+          categorie: categorie || 'Non renseignée'
+        };
+      }).filter(s => s.nom || s.prenom);
+
+      appData.students.sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+      saveData();
+      updateCategoryFilter();
+      renderAppel();
+      alert(`${appData.students.length} élève(s) importé(s) ! Pensez à cliquer sur « Publier la version complète » pour diffuser.`);
+    };
+    reader.readAsArrayBuffer(file);
+    event.target.value = '';
+  }
+
+  function updateCategoryFilter() {
+    const select = document.getElementById('filterCategorie');
+    const current = select.value;
+    const cats = [...new Set(appData.students.map(s => s.categorie).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+    select.innerHTML = '<option value="">Toutes les catégories</option>' +
+      cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    if (cats.includes(current)) select.value = current;
+  }
+
+  // APPEL & FILTRE
+  function setStatusFilter(mode) {
+    statusFilter = (statusFilter === mode && mode !== 'ALL') ? 'ALL' : mode;
+    renderAppel();
+  }
+
+  function setPresence(studentId, status) {
+    if (!isTeacher) return;
+    const date = document.getElementById('sessionDate').value;
+    if (!date) return;
+    if (!appData.attendance[date]) appData.attendance[date] = {};
+
+    if (appData.attendance[date][studentId] === status) {
+      delete appData.attendance[date][studentId];
+    } else {
+      appData.attendance[date][studentId] = status;
+    }
+    saveData();
+    renderAppel();
+  }
+
+  function getBaseFilteredStudents() {
+    const cat = document.getElementById('filterCategorie').value;
+    const search = normalizeKey(document.getElementById('searchInput').value);
+    return appData.students.filter(s => {
+      const matchCat = !cat || s.categorie === cat;
+      const matchSearch = !search || normalizeKey(`${s.nom} ${s.prenom}`).includes(search);
+      return matchCat && matchSearch;
+    });
+  }
+
+  function renderAppel() {
+    const container = document.getElementById('studentsContainer');
+    const banner = document.getElementById('filterBanner');
+    const date = document.getElementById('sessionDate').value;
+    const dayAtt = appData.attendance[date] || {};
+
+    if (!appData.students.length) {
+      banner.style.display = 'none';
+      container.innerHTML = `<div class="empty-state">
+        <p><strong>Aucun élève enregistré pour le moment.</strong></p>
+        <p>${isTeacher ? 'Cliquez sur « 📥 Importer Excel » pour charger votre liste.' : "L'enseignant n'a pas encore publié la liste des licenciés."}</p>
+      </div>`;
+      document.getElementById('statTotal').textContent = '0';
+      document.getElementById('statPresents').textContent = '0';
+      document.getElementById('statAbsents').textContent = '0';
+      return;
+    }
+
+    const baseList = getBaseFilteredStudents();
+    let presents = 0, absents = 0;
+    for (const s of baseList) {
+      if (dayAtt[s.id] === 'P') presents++;
+      else if (dayAtt[s.id] === 'A') absents++;
+    }
+
+    document.getElementById('statTotal').textContent = baseList.length;
+    document.getElementById('statPresents').textContent = presents;
+    document.getElementById('statAbsents').textContent = absents;
+
+    document.getElementById('boxAll').className = 'stat-box' + (statusFilter === 'ALL' ? ' active-all' : '');
+    document.getElementById('boxPresents').className = 'stat-box' + (statusFilter === 'P' ? ' active-present' : '');
+    document.getElementById('boxAbsents').className = 'stat-box' + (statusFilter === 'A' ? ' active-absent' : '');
+
+    let displayedList = baseList;
+    if (statusFilter === 'P') {
+      displayedList = baseList.filter(s => dayAtt[s.id] === 'P');
+      banner.style.display = 'flex';
+      banner.className = 'active-filter-banner';
+      banner.innerHTML = `<span>✅ Affichage uniquement des PRÉSENTS (${displayedList.length})</span>
+        <button class="btn btn-outline btn-sm" onclick="setStatusFilter('ALL')">Tout afficher</button>`;
+    } else if (statusFilter === 'A') {
+      displayedList = baseList.filter(s => dayAtt[s.id] === 'A');
+      banner.style.display = 'flex';
+      banner.className = 'active-filter-banner absent-mode';
+      banner.innerHTML = `<span>❌ Affichage uniquement des ABSENTS (${displayedList.length})</span>
+        <button class="btn btn-outline btn-sm" onclick="setStatusFilter('ALL')">Tout afficher</button>`;
+    } else {
+      banner.style.display = 'none';
+    }
+
+    if (!displayedList.length) {
+      container.innerHTML = `<div class="empty-state">Aucun élève ne correspond à ce filtre pour cette date.</div>`;
+      return;
+    }
+
+    const rowsHtml = displayedList.map(s => {
+      const status = dayAtt[s.id] || '';
+      const safeId = escapeHtml(s.id);
+      let actionCell = '';
+      if (isTeacher) {
+        actionCell = `
+          <div class="presence-toggle">
+            <button class="p-btn present ${status === 'P' ? 'active' : ''}" onclick="setPresence('${safeId}', 'P')">Présent</button>
+            <button class="p-btn absent ${status === 'A' ? 'active' : ''}" onclick="setPresence('${safeId}', 'A')">Absent</button>
+          </div>`;
+      } else {
+        if (status === 'P') actionCell = `<span class="status-pill present">✅ Présent</span>`;
+        else if (status === 'A') actionCell = `<span class="status-pill absent">❌ Absent</span>`;
+        else actionCell = `<span class="status-pill none">Non pointé</span>`;
+      }
+      return `<tr>
+        <td><strong>${escapeHtml(s.nom)}</strong></td>
+        <td>${escapeHtml(s.prenom)}</td>
+        <td><span class="badge-cat">${escapeHtml(s.categorie)}</span></td>
+        <td>${actionCell}</td>
+      </tr>`;
+    }).join('');
+
+    container.innerHTML = `<table>
+      <thead><tr><th>Nom</th><th>Prénom</th><th>Catégorie</th><th>Présence</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>`;
+  }
+
+  function exportAppelExcel() {
+    if (!isTeacher || typeof XLSX === 'undefined') return;
+    const date = document.getElementById('sessionDate').value;
+    const dayAtt = appData.attendance[date] || {};
+    let list = getBaseFilteredStudents();
+    if (statusFilter === 'P') list = list.filter(s => dayAtt[s.id] === 'P');
+    if (statusFilter === 'A') list = list.filter(s => dayAtt[s.id] === 'A');
+    if (!list.length) {
+      alert('Aucun élève à exporter.');
+      return;
+    }
+
+    const data = list.map(s => ({
+      Nom: s.nom,
+      Prénom: s.prenom,
+      Catégorie: s.categorie,
+      Statut: dayAtt[s.id] === 'P' ? 'Présent' : (dayAtt[s.id] === 'A' ? 'Absent' : 'Non pointé')
+    }));
+    const ws = XLSX.utils.json_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, `Appel_${date}`);
+    XLSX.writeFile(wb, `Appel_AS_Claude_Boucher_${date}.xlsx`);
+  }
+
+  // CALENDRIER & CONVOCATIONS
+  function addEvent() {
+    if (!isTeacher) return;
+    const date = document.getElementById('evDate').value;
+    const title = document.getElementById('evTitle').value.trim();
+    const horaire = document.getElementById('evHoraire').value.trim();
+    const convocUrl = document.getElementById('evConvocUrl').value.trim();
+    const exterieur = document.getElementById('evExt').checked;
+    if (!date || !title) {
+      alert("Veuillez renseigner la date et l'activité.");
+      return;
+    }
+
+    appData.events.push({ id: Date.now(), date, title, horaire, exterieur, convocUrl, convocData: '', convocName: '' });
+    appData.events.sort((a, b) => a.date.localeCompare(b.date));
+    saveData();
+    renderEvents();
+
+    document.getElementById('evTitle').value = '';
+    document.getElementById('evHoraire').value = '';
+    document.getElementById('evConvocUrl').value = '';
+    document.getElementById('evExt').checked = false;
+  }
+
+  function openEditEventModal(id) {
+    if (!isTeacher) return;
+    const ev = appData.events.find(e => e.id === id);
+    if (!ev) return;
+    document.getElementById('editEvId').value = ev.id;
+    document.getElementById('editEvDate').value = ev.date;
+    document.getElementById('editEvTitle').value = ev.title;
+    document.getElementById('editEvHoraire').value = ev.horaire || '';
+    document.getElementById('editEvConvocUrl').value = ev.convocUrl || '';
+    document.getElementById('editEvConvocFile').value = '';
+    document.getElementById('editEvExt').checked = Boolean(ev.exterieur);
+    tempConvocData = ev.convocData || '';
+    tempConvocName = ev.convocName || '';
+    document.getElementById('currentConvocInfo').textContent = tempConvocName ? `Fichier joint : ${tempConvocName}` : '';
+    document.getElementById('editEventModal').classList.add('open');
+  }
+
+  function closeEditEventModal() {
+    document.getElementById('editEventModal').classList.remove('open');
+  }
+
+  function handleConvocFileUpload(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      tempConvocData = e.target.result;
+      tempConvocName = file.name;
+      document.getElementById('currentConvocInfo').textContent = `Prêt à enregistrer : ${file.name}`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function saveEditedEvent() {
+    if (!isTeacher) return;
+    const id = Number(document.getElementById('editEvId').value);
+    const date = document.getElementById('editEvDate').value;
+    const title = document.getElementById('editEvTitle').value.trim();
+    const horaire = document.getElementById('editEvHoraire').value.trim();
+    const convocUrl = document.getElementById('editEvConvocUrl').value.trim();
+    const exterieur = document.getElementById('editEvExt').checked;
+    if (!date || !title) {
+      alert("La date et l'activité sont obligatoires.");
+      return;
+    }
+
+    const idx = appData.events.findIndex(e => e.id === id);
+    if (idx !== -1) {
+      appData.events[idx] = {
+        ...appData.events[idx],
+        date, title, horaire, exterieur, convocUrl,
+        convocData: tempConvocData,
+        convocName: tempConvocName
+      };
+      appData.events.sort((a, b) => a.date.localeCompare(b.date));
+      saveData();
+      renderEvents();
+    }
+    closeEditEventModal();
+  }
+
+  function downloadConvoc(id) {
+    const ev = appData.events.find(e => e.id === id);
+    if (!ev) return;
+    if (ev.convocData) {
+      const a = document.createElement('a');
+      a.href = ev.convocData;
+      a.download = ev.convocName || `Convocation_${ev.date}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } else if (ev.convocUrl) {
+      window.open(ev.convocUrl, '_blank', 'noopener,noreferrer');
+    }
+  }
+
+  function deleteEvent(id) {
+    if (!isTeacher) return;
+    if (!confirm('Supprimer cette séance ?')) return;
+    appData.events = appData.events.filter(e => e.id !== id);
+    saveData();
+    renderEvents();
+  }
+
+  function goToAppelDate(date) {
+    document.getElementById('sessionDate').value = date;
+    statusFilter = 'ALL';
+    renderAppel();
+    switchTab('appel', document.getElementById('tabAppBtn'));
+  }
+
+  function formatDateFr(dateStr) {
+    if (!dateStr) return '';
+    const [y, m, d] = dateStr.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function getNextSessionId() {
+    const today = getTodayIso();
+    const sorted = [...appData.events].sort((a, b) => a.date.localeCompare(b.date));
+    const upcoming = sorted.find(e => e.date >= today);
+    return upcoming ? upcoming.id : (sorted.length ? sorted[sorted.length - 1].id : null);
+  }
+
+  function scrollToNextSession() {
+    const nextId = getNextSessionId();
+    if (!nextId) return;
+    const el = document.getElementById(`ev-card-${nextId}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function renderEvents() {
+    const container = document.getElementById('eventsList');
+    const sorted = [...appData.events].sort((a, b) => a.date.localeCompare(b.date));
+    const nextId = getNextSessionId();
+
+    container.innerHTML = sorted.map(ev => {
+      const hasConvoc = Boolean(ev.convocData || ev.convocUrl);
+      const isNext = ev.id === nextId;
+      const safeDate = escapeHtml(ev.date);
+
+      return `
+      <div id="ev-card-${ev.id}" class="event-item ${ev.exterieur ? 'exterieur' : ''} ${isNext ? 'next-session' : ''}">
+        <div class="event-left">
+          <div class="sport-icon-box">${getSportEmoji(ev.title)}</div>
+          <div>
+            <div class="event-date">
+              Mercredi ${escapeHtml(formatDateFr(ev.date))}
+              ${isNext ? '<span class="badge-next">Prochaine séance</span>' : ''}
+              ${ev.exterieur ? '<span class="badge-ext">Hors collège</span>' : ''}
+            </div>
+            <div class="event-title">${escapeHtml(ev.title)}</div>
+            <div class="event-meta">${ev.horaire ? '🕒 ' + escapeHtml(ev.horaire) : ''}</div>
+          </div>
+        </div>
+        <div class="event-actions">
+          ${hasConvoc ? `<button class="btn btn-success btn-sm" onclick="downloadConvoc(${ev.id})">📄 Convocation</button>` : ''}
+          <button class="btn btn-primary btn-sm" onclick="goToAppelDate('${safeDate}')">
+            ${isTeacher ? "📋 Faire l'appel" : "👁️ Voir l'appel"}
+          </button>
+          ${isTeacher ? `<button class="btn btn-outline btn-sm" onclick="openEditEventModal(${ev.id})">✏️ Modifier</button>` : ''}
+          ${isTeacher ? `<button class="btn btn-outline btn-sm" onclick="deleteEvent(${ev.id})">🗑️</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // PUBLICATION COMPLETE
+  function publishCompleteApp() {
+    if (!isTeacher) return;
+    const payload = {
+      publishedAt: Date.now(),
+      logo: appData.logo,
+      students: appData.students,
+      attendance: appData.attendance,
+      events: appData.events
+    };
+    const safeJson = JSON.stringify(payload, null, 2).replace(/</g, '\\u003c');
+    const rawHtml = document.documentElement.outerHTML;
+    const updatedHtml = rawHtml
+      .replace(/class="teacher-mode"/g, '')
+      .replace(
+        /<!-- EMBEDDED_DATA_START -->[\s\S]*?<!-- EMBEDDED_DATA_END -->/,
+        () => `<!-- EMBEDDED_DATA_START -->\n<script id="embedded-data" type="application/json">\n${safeJson}\n<\/script>\n<!-- EMBEDDED_DATA_END -->`
+      );
+
+    const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'index.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    alert("Le fichier 'index.html' a été généré avec toutes vos données intégrées.");
+  }
+
+  // SAUVEGARDE / RESTAURATION JSON
+  function exportBackup() {
+    if (!isTeacher) return;
+    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Sauvegarde_AS_Claude_Boucher_${getTodayIso()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackup(event) {
+    if (!isTeacher) return;
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        appData = { ...appData, ...parsed, savedAt: Date.now() };
+        saveData();
+        if (appData.logo) showLogo(appData.logo);
+        updateCategoryFilter();
+        renderEvents();
+        renderAppel();
+        alert('Sauvegarde restaurée avec succès !');
+      } catch (err) {
+        alert('Fichier de sauvegarde invalide.');
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
