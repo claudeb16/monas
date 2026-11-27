@@ -762,6 +762,11 @@
   const STORAGE_KEY = 'as_claude_boucher_data_v1';
   const TEACHER_CODE = 'CB16';
 
+  const FR_MONTHS = {
+    janvier: '01', fevrier: '02', mars: '03', avril: '04', mai: '05', juin: '06',
+    juillet: '07', aout: '08', septembre: '09', octobre: '10', novembre: '11', decembre: '12'
+  };
+
   let deferredInstallPrompt = null;
   let isTeacher = false;
   let isParent = false;
@@ -962,6 +967,15 @@
       };
     }
 
+    const textMatch = normalizeKey(str).match(/^(\d{1,2})\s+([a-z]+)\s+(\d{4})$/);
+    if (textMatch && FR_MONTHS[textMatch[2]]) {
+      return {
+        j: textMatch[1].padStart(2, '0'),
+        m: FR_MONTHS[textMatch[2]],
+        a: textMatch[3]
+      };
+    }
+
     return null;
   }
 
@@ -1159,7 +1173,7 @@
         const hasAnyDob = matchingByName.some(s => Boolean(formatDobJjMmAaaa(s.dateNaissance || s.dob || '')));
         errEl.textContent = hasAnyDob
           ? `Le nom est reconnu, mais la date (${dobFormatted}) ne correspond pas au fichier inscrit.`
-          : "Le nom est reconnu, mais aucune date de naissance n'a été importée pour cet élève (l'enseignant doit réimporter le fichier Excel avec la colonne Date de naissance).";
+          : "Le nom est reconnu, mais aucune date de naissance n'a été enregistrée pour cet élève (réimportez le fichier Excel en mode Enseignant).";
       } else {
         errEl.textContent = "Aucun élève inscrit ne correspond à ce nom et cette date de naissance.";
       }
@@ -1283,7 +1297,34 @@
     if (svg) svg.style.display = 'none';
   }
 
-  // IMPORT EXCEL (DETECTION PRECISE DE LA DATE DE NAISSANCE EN jj/mm/aaaa)
+  // IMPORT EXCEL (COLONNE "date de naissance" / COLONNE D)
+  function extractRowsFromSheet(sheet) {
+    const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: true });
+    if (!matrix.length) return [];
+
+    let headerRowIdx = 0;
+    for (let i = 0; i < Math.min(matrix.length, 10); i++) {
+      const rowNorm = matrix[i].map(c => normalizeKey(c));
+      if (rowNorm.some(c => c === 'nom' || c.includes('prenom') || c.includes('naissance'))) {
+        headerRowIdx = i;
+        break;
+      }
+    }
+
+    const headers = matrix[headerRowIdx].map((h, idx) => {
+      const clean = String(h ?? '').trim();
+      return clean || `Col_${idx + 1}`;
+    });
+
+    return matrix.slice(headerRowIdx + 1).map(rowArr => {
+      const obj = {};
+      headers.forEach((h, idx) => {
+        obj[h] = rowArr[idx] !== undefined ? rowArr[idx] : '';
+      });
+      return obj;
+    });
+  }
+
   function handleExcelUpload(event) {
     if (!isTeacher) return;
     const file = event.target.files?.[0];
@@ -1294,7 +1335,7 @@
       const data = new Uint8Array(e.target.result);
       const workbook = XLSX.read(data, { type: 'array', cellDates: false });
       const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '', raw: true });
+      const rows = extractRowsFromSheet(firstSheet);
       if (!rows.length) {
         alert('Le fichier semble vide.');
         return;
@@ -1307,46 +1348,24 @@
         for (const key of Object.keys(row)) {
           const nk = normalizeKey(key);
           if (nk === 'nom' || nk.includes('nom de famille')) {
-            nom = String(row[key]).trim();
+            nom = String(row[key] ?? '').trim();
           } else if (nk.includes('prenom')) {
-            prenom = String(row[key]).trim();
+            prenom = String(row[key] ?? '').trim();
           } else if (nk.includes('categ') || nk === 'cat') {
-            categorie = String(row[key]).trim();
-          } else if (
-            nk.includes('naissance') ||
-            nk.includes('naiss') ||
-            nk === 'ddn' ||
-            nk.includes('ne le') ||
-            nk.includes('nee le') ||
-            nk.includes('anniv') ||
-            nk === 'dob'
-          ) {
+            categorie = String(row[key] ?? '').trim();
+          } else if (nk === 'date de naissance' || nk.includes('naissance') || nk.includes('naiss') || nk === 'ddn') {
             const formatted = formatDobJjMmAaaa(row[key]);
             if (formatted) dateNaissance = formatted;
           }
         }
 
-        // Secours si l'intitulé de colonne contient "date" (hors "inscription") ou n'a pas de mot-clé standard
-        if (!dateNaissance) {
-          for (const key of Object.keys(row)) {
-            const nk = normalizeKey(key);
-            if (nk.includes('inscrip')) continue;
-            const formatted = formatDobJjMmAaaa(row[key]);
-            if (formatted) {
-              const year = Number(formatted.split('/')[2]);
-              if (year >= 2005 && year <= 2020) {
-                dateNaissance = formatted;
-                break;
-              }
-            }
-          }
-        }
-
         const vals = Object.values(row);
-        if (!nom && vals[0] !== undefined) nom = String(vals[0]).trim();
-        if (!prenom && vals[1] !== undefined) prenom = String(vals[1]).trim();
-        if (!categorie && vals[2] !== undefined) categorie = String(vals[2]).trim();
-        if (!dateNaissance && vals[3] !== undefined) dateNaissance = formatDobJjMmAaaa(vals[3]);
+        if (!nom && vals[0] !== undefined) nom = String(vals[0] ?? '').trim();
+        if (!prenom && vals[1] !== undefined) prenom = String(vals[1] ?? '').trim();
+        if (!categorie && vals[2] !== undefined) categorie = String(vals[2] ?? '').trim();
+        if (!dateNaissance && vals[3] !== undefined) {
+          dateNaissance = formatDobJjMmAaaa(vals[3]);
+        }
 
         if (dateNaissance) dobFoundCount++;
 
@@ -1364,7 +1383,7 @@
       renderAppel();
       renderStats();
       await saveData(true);
-      alert(`${appData.students.length} élève(s) importé(s) (${dobFoundCount} date(s) de naissance détectée(s) au format jj/mm/aaaa) !`);
+      alert(`${appData.students.length} élève(s) importé(s) (${dobFoundCount} date(s) de naissance en jj/mm/aaaa) !`);
     };
     reader.readAsArrayBuffer(file);
     event.target.value = '';
