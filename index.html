@@ -3,49 +3,54 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AS Collège Claude Boucher</title>
+  <title>AS Collège Claude Boucher — Calendrier & Appel</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --primary: #1e40af;
+      --primary-dark: #1e3a8a;
       --primary-light: #eff6ff;
-      --accent: #0f766e;
-      --bg: #f8fafc;
+      --accent: #0d9488;
+      --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --border: #e2e8f0;
+      --border: #cbd5e1;
       --success: #16a34a;
       --danger: #dc2626;
       --warning: #d97706;
     }
 
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
     }
 
     header {
-      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
       padding: 14px 16px;
       position: sticky;
       top: 0;
-      z-index: 30;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
     }
 
     .header-top {
-      max-width: 1050px;
-      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
@@ -56,26 +61,25 @@
     }
 
     .brand img {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 10px;
       object-fit: cover;
       background: #fff;
     }
 
-    .brand h1 {
+    .brand-title {
       margin: 0;
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 700;
     }
 
-    .brand small {
-      display: block;
-      font-size: 0.78rem;
-      opacity: 0.88;
+    .brand-sub {
+      font-size: 0.8rem;
+      opacity: 0.9;
     }
 
-    .status-row {
+    .status-group {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -83,21 +87,21 @@
     }
 
     .badge {
-      font-size: 0.75rem;
       padding: 4px 10px;
       border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
       background: rgba(255, 255, 255, 0.16);
       color: #fff;
-      font-weight: 600;
       white-space: nowrap;
     }
 
     .role-bar {
-      max-width: 1050px;
-      margin: 10px auto 0;
+      margin-top: 10px;
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     .btn {
@@ -112,49 +116,52 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: 0.15s ease;
     }
 
-    .btn:hover { filter: brightness(0.97); }
+    .btn:hover { background: #f8fafc; }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
     .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
     .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
-    .btn-ghost {
+    .btn-warning { background: var(--warning); color: #fff; border-color: var(--warning); }
+
+    .btn-role {
       background: rgba(255, 255, 255, 0.14);
       color: #fff;
       border-color: rgba(255, 255, 255, 0.28);
     }
-    .btn-ghost.active {
+    .btn-role:hover { background: rgba(255, 255, 255, 0.24); }
+    .btn-role.active {
       background: #fff;
-      color: var(--primary);
+      color: var(--primary-dark);
       border-color: #fff;
     }
 
-    main {
-      max-width: 1050px;
-      margin: 16px auto 40px;
+    .container {
+      max-width: 1120px;
+      margin: 16px auto 48px;
       padding: 0 14px;
     }
 
-    .tabs {
+    .nav-tabs {
       display: flex;
       gap: 8px;
       margin-bottom: 14px;
       flex-wrap: wrap;
     }
 
-    .tab-btn {
-      padding: 9px 15px;
+    .nav-tab {
+      padding: 9px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #fff;
+      color: var(--muted);
       font-weight: 700;
       font-size: 0.88rem;
-      color: var(--muted);
       cursor: pointer;
     }
 
-    .tab-btn.active {
+    .nav-tab.active {
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
@@ -166,15 +173,24 @@
       border-radius: 14px;
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
     }
 
-    .card h2 {
-      margin: 0 0 10px;
-      font-size: 1.05rem;
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
     }
 
-    .toolbar {
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.06rem;
+    }
+
+    .controls {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
@@ -186,40 +202,35 @@
       padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-family: inherit;
+      background: #fff;
     }
 
-    .event-list {
+    .events-grid {
       display: grid;
       gap: 10px;
     }
 
-    .event-item {
+    .event-card {
       border: 1px solid var(--border);
       border-left: 4px solid var(--primary);
       border-radius: 10px;
       padding: 12px;
-      background: #fff;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
       flex-wrap: wrap;
+      background: #fff;
     }
 
-    .event-item.today-next {
+    .event-card.current-highlight {
       border-left-color: var(--success);
       background: #f0fdf4;
     }
 
-    .event-meta {
-      font-size: 0.83rem;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .tag {
+    .pill {
       display: inline-block;
       padding: 2px 8px;
       border-radius: 999px;
@@ -230,9 +241,19 @@
       margin-right: 6px;
     }
 
-    .tag-today {
+    .pill-now {
       background: #dcfce7;
       color: #15803d;
+    }
+
+    .event-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
     }
 
     table {
@@ -243,19 +264,19 @@
 
     th, td {
       padding: 9px 8px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid #e2e8f0;
       text-align: left;
       vertical-align: middle;
     }
 
     th {
-      background: #f1f5f9;
-      font-weight: 700;
+      background: #f8fafc;
       font-size: 0.82rem;
       color: #334155;
+      font-weight: 700;
     }
 
-    .att-actions {
+    .att-btns {
       display: flex;
       gap: 6px;
       flex-wrap: nowrap;
@@ -284,16 +305,22 @@
       border-color: var(--danger);
     }
 
-    .status-pill {
+    .badge-status {
       display: inline-block;
       padding: 3px 9px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
     }
-    .pill-present { background: #dcfce7; color: #166534; }
-    .pill-absent { background: #fee2e2; color: #991b1b; }
-    .pill-none { background: #f1f5f9; color: #475569; }
+
+    .st-present { background: #dcfce7; color: #166534; }
+    .st-absent { background: #fee2e2; color: #991b1b; }
+    .st-none { background: #f1f5f9; color: #475569; }
+
+    .teacher-only { display: none; }
+    body.role-teacher .teacher-only { display: revert; }
+    .teacher-only-flex { display: none; }
+    body.role-teacher .teacher-only-flex { display: flex; }
 
     .modal-backdrop {
       position: fixed;
@@ -303,34 +330,26 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 60;
+      z-index: 80;
     }
+
     .modal-backdrop.open { display: flex; }
 
     .modal {
       background: #fff;
       border-radius: 14px;
-      max-width: 420px;
+      max-width: 440px;
       width: 100%;
       padding: 18px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
     }
 
     .modal h3 { margin: 0 0 8px; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
-    .field input, .field select { width: 100%; }
-
-    .teacher-only { display: none; }
-    body.role-teacher .teacher-only { display: revert; }
-    body.role-teacher .teacher-flex { display: flex; }
-    .teacher-flex { display: none; }
-
-    .clean-hint {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin: 0 0 10px;
-    }
+    .form-row { margin-bottom: 10px; }
+    .form-row label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
+    .form-row input, .form-row select { width: 100%; }
+    .error-msg { color: var(--danger); font-size: 0.82rem; margin-bottom: 8px; display: none; }
+    .hint { font-size: 0.82rem; color: var(--muted); }
 
     @media (max-width: 600px) {
       th, td { padding: 8px 6px; font-size: 0.84rem; }
@@ -341,143 +360,161 @@
 <body class="role-visitor">
 
 <header>
-  <div class="header-top">
-    <div class="brand">
-      <img id="appLogo" alt="Logo AS" style="display:none;" />
-      <div>
-        <h1>AS Collège Claude Boucher</h1>
-        <small id="roleLabel">Mode : Visiteur</small>
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="brand">
+        <img id="logoImg" alt="Logo AS" style="display:none;" />
+        <div>
+          <h1 class="brand-title">AS Collège Claude Boucher</h1>
+          <div id="activeRoleText" class="brand-sub">Mode actif : Visiteur</div>
+        </div>
+      </div>
+      <div class="status-group">
+        <span id="syncBadge" class="badge">⏳ Initialisation...</span>
+        <span id="countBadge" class="badge">0 élève • 0 séance</span>
       </div>
     </div>
-    <div class="status-row">
-      <span id="syncBadge" class="badge">⏳ Connexion...</span>
-    </div>
-  </div>
 
-  <div class="role-bar">
-    <button id="btnRoleVisitor" class="btn btn-ghost active" onclick="switchToVisitor()">👀 Visiteur</button>
-    <button id="btnRoleParent" class="btn btn-ghost" onclick="openParentModal()">👨‍👩‍👧 Élève / Parents</button>
-    <button id="btnRoleTeacher" class="btn btn-ghost" onclick="openTeacherModal()">🔐 Enseignant</button>
+    <div class="role-bar">
+      <button id="roleVisitorBtn" class="btn btn-role active" onclick="setVisitorMode()">👀 Visiteur</button>
+      <button id="roleParentBtn" class="btn btn-role" onclick="openParentLogin()">👨‍👩‍👧 Élève / Parents</button>
+      <button id="roleTeacherBtn" class="btn btn-role" onclick="openTeacherLogin()">🔐 Enseignant</button>
+    </div>
   </div>
 </header>
 
-<main>
-  <!-- Navigation principale épurée -->
-  <div class="tabs">
-    <button id="tabCalendar" class="tab-btn active" onclick="showTab('calendar')">📅 Calendrier</button>
-    <button id="tabAttendance" class="tab-btn" onclick="showTab('attendance')">📋 Appel / Présences</button>
-    <button id="tabStudents" class="tab-btn teacher-only" onclick="showTab('students')">👥 Effectif AS</button>
+<div class="container">
+  <div class="nav-tabs">
+    <button id="tabCalendarBtn" class="nav-tab active" onclick="switchTab('calendar')">📅 Calendrier</button>
+    <button id="tabAttendanceBtn" class="nav-tab" onclick="switchTab('attendance')">📋 Appel & Présences</button>
+    <button id="tabStudentsBtn" class="nav-tab teacher-only" onclick="switchTab('students')">👥 Élèves (Excel)</button>
+    <button id="tabSettingsBtn" class="nav-tab teacher-only" onclick="switchTab('settings')">⚙️ Paramètres & Export</button>
   </div>
 
-  <!-- ONGLET CALENDRIER -->
-  <section id="viewCalendar">
+  <!-- CALENDRIER -->
+  <section id="sectionCalendar">
     <div class="card">
-      <div class="toolbar" style="justify-content: space-between;">
-        <h2 style="margin:0;">📅 Séances &amp; Compétitions</h2>
-        <div class="toolbar" style="margin:0;">
-          <select id="monthFilter" onchange="renderEvents()"></select>
-          <button class="btn" onclick="jumpToTodayCalendar()">Aujourd'hui</button>
+      <div class="card-header">
+        <h2>📅 Calendrier des séances & compétitions</h2>
+        <div class="controls" style="margin:0;">
+          <select id="monthSelect" onchange="renderEvents()"></select>
+          <button class="btn" onclick="goToCurrentCalendarDate()">📍 Date du moment</button>
         </div>
       </div>
 
-      <!-- Barre d'ajout réservée à l'enseignant -->
-      <div class="toolbar teacher-flex" style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid var(--border);">
-        <input type="date" id="evDate" />
-        <input type="text" id="evTitle" placeholder="Activité / Compétition" style="flex:1; min-width:160px;" />
-        <input type="text" id="evPlace" placeholder="Lieu / Horaires" style="min-width:140px;" />
+      <div class="controls teacher-only-flex" style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0;">
+        <input type="date" id="newEventDate" />
+        <input type="text" id="newEventTitle" placeholder="Nom de la séance / compétition" style="flex:1; min-width:170px;" />
+        <input type="text" id="newEventLocation" placeholder="Lieu / Horaires" style="min-width:150px;" />
         <button class="btn btn-primary" onclick="addEvent()">+ Ajouter</button>
       </div>
 
-      <div id="eventsContainer" class="event-list"></div>
+      <div id="eventsList" class="events-grid"></div>
     </div>
   </section>
 
-  <!-- ONGLET APPEL / PRESENCES -->
-  <section id="viewAttendance" style="display:none;">
+  <!-- APPEL & PRESENCES -->
+  <section id="sectionAttendance" style="display:none;">
     <div class="card">
-      <div class="toolbar" style="justify-content: space-between;">
-        <h2 style="margin:0;">📋 Appel &amp; Inscriptions</h2>
+      <div class="card-header">
+        <h2>📋 Appel & inscriptions par séance</h2>
         <select id="attEventSelect" onchange="renderAttendance()"></select>
       </div>
 
-      <p id="parentPrivacyNotice" class="clean-hint" style="display:none;">
-        Mode Élève / Parents : les noms sont abrégés aux 3 premières lettres par confidentialité.
+      <p id="parentMaskNote" class="hint" style="display:none; margin-top:0;">
+        Mode Élève / Parents : par confidentialité, seuls les 3 premiers caractères du nom suivis de « … » sont affichés.
       </p>
 
-      <div class="toolbar">
-        <input type="text" id="attSearch" placeholder="Rechercher..." oninput="renderAttendance()" style="max-width:220px;" />
-        <select id="attClassFilter" onchange="renderAttendance()">
+      <div class="controls">
+        <input type="text" id="attSearchInput" placeholder="Rechercher..." oninput="renderAttendance()" style="max-width:220px;" />
+        <select id="attClassSelect" onchange="renderAttendance()">
           <option value="">Toutes les classes</option>
         </select>
       </div>
 
-      <div style="overflow-x:auto;">
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Nom</th>
               <th>Classe</th>
-              <th>Statut / Appel</th>
+              <th>Appel / Statut</th>
             </tr>
           </thead>
-          <tbody id="attendanceBody"></tbody>
+          <tbody id="attendanceTableBody"></tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <!-- ONGLET EFFECTIF (ENSEIGNANT UNIQUEMENT) -->
-  <section id="viewStudents" class="teacher-only" style="display:none;">
+  <!-- ELEVES (ENSEIGNANT) -->
+  <section id="sectionStudents" class="teacher-only" style="display:none;">
     <div class="card">
-      <div class="toolbar" style="justify-content: space-between;">
-        <h2 style="margin:0;">👥 Gestion de l'effectif AS</h2>
-        <div class="toolbar" style="margin:0;">
+      <div class="card-header">
+        <h2>👥 Effectif des élèves</h2>
+        <div class="controls" style="margin:0;">
           <label class="btn btn-primary" style="cursor:pointer;">
-            📥 Importer Excel
-            <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelImport(event)" />
+            📥 Importer Excel (.xlsx / .csv)
+            <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importExcel(event)" />
           </label>
-          <button class="btn" onclick="addStudentManual()">+ Élève</button>
+          <button class="btn" onclick="addStudentPrompt()">+ Ajouter un élève</button>
         </div>
       </div>
-
-      <p class="clean-hint">
-        Import Excel : colonnes détectées automatiquement (Nom, Prénom, Classe, Date de naissance en colonne D au format jj/mm/aaaa).
+      <p class="hint">
+        La colonne D du fichier Excel est lue comme date de naissance et convertie uniformément au format <strong>jj/mm/aaaa</strong>.
       </p>
-
-      <div style="overflow-x:auto;">
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Nom &amp; Prénom</th>
+              <th>Nom & Prénom</th>
               <th>Classe</th>
-              <th>Date naissance</th>
+              <th>Date de naissance</th>
               <th>Action</th>
             </tr>
           </thead>
-          <tbody id="studentsBody"></tbody>
+          <tbody id="studentsTableBody"></tbody>
         </table>
       </div>
     </div>
   </section>
-</main>
+
+  <!-- PARAMETRES & EXPORT (ENSEIGNANT) -->
+  <section id="sectionSettings" class="teacher-only" style="display:none;">
+    <div class="card">
+      <h2>⚙️ Paramètres & sauvegarde</h2>
+      <div class="controls">
+        <label class="btn">
+          🖼️ Logo de l'AS
+          <input type="file" id="logoInput" accept="image/*" style="display:none;" onchange="uploadLogo(event)" />
+        </label>
+        <button class="btn btn-warning" onclick="forceSyncNow()">☁️ Forcer synchro Firestore</button>
+        <button class="btn btn-success" onclick="exportStandaloneHTML()">💾 Exporter HTML autonome</button>
+      </div>
+      <p class="hint">
+        Mot de passe enseignant actuel : <strong>cb16</strong>.
+      </p>
+    </div>
+  </section>
+</div>
 
 <!-- MODALE CONNEXION ELEVE / PARENTS -->
 <div id="parentModal" class="modal-backdrop">
   <div class="modal">
     <h3>👨‍👩‍👧 Connexion Élève / Parents</h3>
-    <p class="clean-hint">Saisissez le nom de famille de l'élève et sa date de naissance (jj/mm/aaaa).</p>
-    <div class="field">
+    <p class="hint">Saisissez le nom de l'élève et sa date de naissance au format <strong>jj/mm/aaaa</strong>.</p>
+    <div class="form-row">
       <label>Nom de l'élève</label>
-      <input type="text" id="parentLastName" placeholder="Ex : DUPONT" />
+      <input type="text" id="parentNameInput" placeholder="Ex : MARTIN" />
     </div>
-    <div class="field">
+    <div class="form-row">
       <label>Date de naissance (jj/mm/aaaa)</label>
-      <input type="text" id="parentDob" placeholder="Ex : 14/05/2012" />
+      <input type="text" id="parentDobInput" placeholder="Ex : 12/04/2013" />
     </div>
-    <div id="parentError" style="color:var(--danger); font-size:0.83rem; margin-bottom:8px; display:none;"></div>
-    <div class="toolbar" style="justify-content:flex-end; margin-bottom:0;">
-      <button class="btn" onclick="closeModals()">Annuler</button>
-      <button class="btn btn-primary" onclick="loginParent()">Se connecter</button>
+    <div id="parentErrorMsg" class="error-msg"></div>
+    <div class="controls" style="justify-content:flex-end; margin-bottom:0;">
+      <button class="btn" onclick="closeAllModals()">Annuler</button>
+      <button class="btn btn-primary" onclick="submitParentLogin()">Se connecter</button>
     </div>
   </div>
 </div>
@@ -485,22 +522,22 @@
 <!-- MODALE CONNEXION ENSEIGNANT -->
 <div id="teacherModal" class="modal-backdrop">
   <div class="modal">
-    <h3>🔐 Accès Enseignant</h3>
-    <div class="field">
+    <h3>🔐 Connexion Enseignant</h3>
+    <div class="form-row">
       <label>Mot de passe</label>
-      <input type="password" id="teacherPwd" placeholder="Mot de passe" onkeydown="if(event.key==='Enter') loginTeacher()" />
+      <input type="password" id="teacherPwdInput" placeholder="Saisir le mot de passe" onkeydown="if(event.key==='Enter') submitTeacherLogin()" />
     </div>
-    <div id="teacherError" style="color:var(--danger); font-size:0.83rem; margin-bottom:8px; display:none;"></div>
-    <div class="toolbar" style="justify-content:flex-end; margin-bottom:0;">
-      <button class="btn" onclick="closeModals()">Annuler</button>
-      <button class="btn btn-primary" onclick="loginTeacher()">Valider</button>
+    <div id="teacherErrorMsg" class="error-msg"></div>
+    <div class="controls" style="justify-content:flex-end; margin-bottom:0;">
+      <button class="btn" onclick="closeAllModals()">Annuler</button>
+      <button class="btn btn-primary" onclick="submitTeacherLogin()">Valider</button>
     </div>
   </div>
 </div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDummyKeyReplaceIfNeeded",
@@ -512,19 +549,19 @@
   };
 
   let db = null;
-  let portalDocRef = null;
+  let docRef = null;
 
   try {
     const app = initializeApp(firebaseConfig);
     db = getFirestore(app);
-    portalDocRef = doc(db, "as_portal", "main_v1");
+    docRef = doc(db, "as_portal", "main_v1");
   } catch (e) {
     console.warn("Firebase init error:", e);
   }
 
-  const state = {
-    role: "visitor", // "visitor" | "parent" | "teacher"
-    loggedStudent: null,
+  const appState = {
+    mode: "visitor", // "visitor" | "parent" | "teacher"
+    currentStudent: null,
     students: [],
     events: [],
     attendance: {},
@@ -533,385 +570,394 @@
     updatedAt: 0
   };
 
-  function getTodayISO() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, "0");
-    const d = String(now.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
+  function todayISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
-  function getCurrentMonthISO() {
-    return getTodayISO().slice(0, 7);
+  function currentMonthISO() {
+    return todayISO().slice(0, 7);
   }
 
-  function normalizeText(str) {
-    return String(str || "")
+  function normStr(v) {
+    return String(v || "")
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .trim()
       .toUpperCase();
   }
 
-  function formatDateFR(iso) {
+  function toFrenchDate(iso) {
     if (!iso || !iso.includes("-")) return iso || "";
     const [y, m, d] = iso.split("-");
     return `${d}/${m}/${y}`;
   }
 
-  function normalizeDob(val) {
-    if (val === null || val === undefined) return "";
-    if (typeof val === "number") {
-      const utcDays = Math.floor(val - 25569);
+  function normalizeBirthDate(raw) {
+    if (raw === null || raw === undefined) return "";
+    if (typeof raw === "number") {
+      const utcDays = Math.floor(raw - 25569);
       const dt = new Date(utcDays * 86400 * 1000);
-      const d = String(dt.getUTCDate()).padStart(2, "0");
-      const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
-      const y = dt.getUTCFullYear();
-      return `${d}/${m}/${y}`;
+      return `${String(dt.getUTCDate()).padStart(2, "0")}/${String(dt.getUTCMonth() + 1).padStart(2, "0")}/${dt.getUTCFullYear()}`;
     }
-    const s = String(val).trim();
-    const m1 = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
-    if (m1) {
-      return `${m1[1].padStart(2, "0")}/${m1[2].padStart(2, "0")}/${m1[3]}`;
-    }
-    const m2 = s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
-    if (m2) {
-      return `${m2[3].padStart(2, "0")}/${m2[2].padStart(2, "0")}/${m2[1]}`;
-    }
+    const s = String(raw).trim();
+    const dmy = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{4})$/);
+    if (dmy) return `${dmy[1].padStart(2, "0")}/${dmy[2].padStart(2, "0")}/${dmy[3]}`;
+    const ymd = s.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
+    if (ymd) return `${ymd[3].padStart(2, "0")}/${ymd[2].padStart(2, "0")}/${ymd[1]}`;
     return s;
   }
 
-  function formatStudentDisplayName(st) {
-    const full = `${(st.lastName || "").toUpperCase()} ${st.firstName || ""}`.trim();
-    if (state.role === "parent") {
-      const rawLast = (st.lastName || full).trim();
-      const prefix = rawLast.slice(0, 3).toUpperCase();
-      return prefix ? `${prefix}…` : "…";
+  function getCombinedName(student) {
+    const last = (student.lastName || "").trim();
+    const first = (student.firstName || "").trim();
+    return `${last.toUpperCase()} ${first}`.trim() || "Élève";
+  }
+
+  function getDisplayNameForCall(student) {
+    const combined = getCombinedName(student);
+    if (appState.mode === "parent") {
+      const base = (student.lastName || combined).trim();
+      const firstThree = base.slice(0, 3).toUpperCase();
+      return firstThree ? `${firstThree}…` : "…";
     }
-    return full || "Élève";
+    return combined;
   }
 
-  function setSyncBadge(online, label) {
-    const el = document.getElementById("syncBadge");
-    el.textContent = label || (online ? "☁️ Synchronisé" : "📴 Hors ligne");
+  function updateBadges() {
+    document.getElementById("countBadge").textContent =
+      `${appState.students.length} élève(s) • ${appState.events.length} séance(s)`;
   }
 
-  function saveLocal() {
+  function setSyncState(ok, text) {
+    document.getElementById("syncBadge").textContent = text || (ok ? "☁️ Synchronisé" : "📴 Hors ligne");
+  }
+
+  function saveToStorage() {
     try {
-      localStorage.setItem("as_cb_data_v2", JSON.stringify({
-        students: state.students,
-        events: state.events,
-        attendance: state.attendance,
-        registrations: state.registrations,
-        logo: state.logo,
-        updatedAt: state.updatedAt
+      localStorage.setItem("as_cb_portal_state", JSON.stringify({
+        students: appState.students,
+        events: appState.events,
+        attendance: appState.attendance,
+        registrations: appState.registrations,
+        logo: appState.logo,
+        updatedAt: appState.updatedAt
       }));
     } catch (_) {}
   }
 
-  function loadLocal() {
+  function loadFromStorage() {
     try {
-      const raw = localStorage.getItem("as_cb_data_v2");
+      const raw = localStorage.getItem("as_cb_portal_state");
       if (!raw) return;
-      const d = JSON.parse(raw);
-      state.students = Array.isArray(d.students) ? d.students : [];
-      state.events = Array.isArray(d.events) ? d.events : [];
-      state.attendance = d.attendance && typeof d.attendance === "object" ? d.attendance : {};
-      state.registrations = d.registrations && typeof d.registrations === "object" ? d.registrations : {};
-      state.logo = d.logo || "";
-      state.updatedAt = d.updatedAt || 0;
+      const parsed = JSON.parse(raw);
+      appState.students = Array.isArray(parsed.students) ? parsed.students : [];
+      appState.events = Array.isArray(parsed.events) ? parsed.events : [];
+      appState.attendance = parsed.attendance && typeof parsed.attendance === "object" ? parsed.attendance : {};
+      appState.registrations = parsed.registrations && typeof parsed.registrations === "object" ? parsed.registrations : {};
+      appState.logo = parsed.logo || "";
+      appState.updatedAt = parsed.updatedAt || 0;
     } catch (_) {}
   }
 
-  async function saveData() {
-    state.updatedAt = Date.now();
-    saveLocal();
-    if (!portalDocRef) return;
+  async function persistAll() {
+    appState.updatedAt = Date.now();
+    saveToStorage();
+    if (!docRef) return;
     try {
-      await setDoc(portalDocRef, {
+      await setDoc(docRef, {
         publishedAt: new Date().toISOString(),
-        updatedAt: state.updatedAt,
-        logo: state.logo || "",
-        students: state.students,
-        events: state.events,
-        attendance: state.attendance,
-        registrations: state.registrations
+        updatedAt: appState.updatedAt,
+        logo: appState.logo || "",
+        students: appState.students,
+        events: appState.events,
+        attendance: appState.attendance,
+        registrations: appState.registrations
       });
-      setSyncBadge(true, "☁️ Synchronisé");
+      setSyncState(true, "☁️ Synchronisé");
     } catch (err) {
-      console.error("Erreur sauvegarde Firestore:", err);
-      setSyncBadge(false, "📴 Hors ligne");
+      console.error("Firestore write error:", err);
+      setSyncState(false, "📴 Hors ligne");
     }
   }
 
-  function startSync() {
-    if (!portalDocRef) {
-      setSyncBadge(false, "📴 Hors ligne");
+  window.forceSyncNow = async function() {
+    await persistAll();
+  };
+
+  function listenFirestore() {
+    if (!docRef) {
+      setSyncState(false, "📴 Hors ligne");
       return;
     }
-    onSnapshot(portalDocRef, (snap) => {
-      setSyncBadge(true, "☁️ Synchronisé");
+    onSnapshot(docRef, (snap) => {
+      setSyncState(true, "☁️ Synchronisé");
       if (!snap.exists()) return;
       const d = snap.data();
-      state.students = Array.isArray(d.students) ? d.students : [];
-      state.events = Array.isArray(d.events) ? d.events : [];
-      state.attendance = d.attendance && typeof d.attendance === "object" ? d.attendance : {};
-      state.registrations = d.registrations && typeof d.registrations === "object" ? d.registrations : {};
-      state.logo = d.logo || "";
-      state.updatedAt = d.updatedAt || 0;
-      saveLocal();
-      refreshAll(false);
+      appState.students = Array.isArray(d.students) ? d.students : [];
+      appState.events = Array.isArray(d.events) ? d.events : [];
+      appState.attendance = d.attendance && typeof d.attendance === "object" ? d.attendance : {};
+      appState.registrations = d.registrations && typeof d.registrations === "object" ? d.registrations : {};
+      appState.logo = d.logo || "";
+      appState.updatedAt = d.updatedAt || 0;
+      saveToStorage();
+      renderAll(false);
     }, (err) => {
-      console.error("Erreur lecture Firestore:", err);
-      setSyncBadge(false, "📴 Hors ligne");
+      console.error("Firestore read error:", err);
+      setSyncState(false, "📴 Hors ligne");
     });
   }
 
-  window.showTab = function(tabName) {
-    document.getElementById("viewCalendar").style.display = tabName === "calendar" ? "block" : "none";
-    document.getElementById("viewAttendance").style.display = tabName === "attendance" ? "block" : "none";
-    const stView = document.getElementById("viewStudents");
-    if (stView) {
-      stView.style.display = (tabName === "students" && state.role === "teacher") ? "block" : "none";
-    }
+  window.switchTab = function(tab) {
+    document.getElementById("sectionCalendar").style.display = tab === "calendar" ? "block" : "none";
+    document.getElementById("sectionAttendance").style.display = tab === "attendance" ? "block" : "none";
+    document.getElementById("sectionStudents").style.display =
+      (tab === "students" && appState.mode === "teacher") ? "block" : "none";
+    document.getElementById("sectionSettings").style.display =
+      (tab === "settings" && appState.mode === "teacher") ? "block" : "none";
 
-    document.getElementById("tabCalendar").classList.toggle("active", tabName === "calendar");
-    document.getElementById("tabAttendance").classList.toggle("active", tabName === "attendance");
-    document.getElementById("tabStudents").classList.toggle("active", tabName === "students");
+    document.getElementById("tabCalendarBtn").classList.toggle("active", tab === "calendar");
+    document.getElementById("tabAttendanceBtn").classList.toggle("active", tab === "attendance");
+    document.getElementById("tabStudentsBtn").classList.toggle("active", tab === "students");
+    document.getElementById("tabSettingsBtn").classList.toggle("active", tab === "settings");
   };
 
-  window.jumpToTodayCalendar = function() {
-    showTab("calendar");
-    const monthSelect = document.getElementById("monthFilter");
-    const curMonth = getCurrentMonthISO();
-    const hasCur = Array.from(monthSelect.options).some(o => o.value === curMonth);
-    monthSelect.value = hasCur ? curMonth : "ALL";
+  window.goToCurrentCalendarDate = function() {
+    switchTab("calendar");
+    const monthSel = document.getElementById("monthSelect");
+    const curMonth = currentMonthISO();
+    const exists = Array.from(monthSel.options).some(opt => opt.value === curMonth);
+    monthSel.value = exists ? curMonth : "ALL";
     renderEvents();
-    const target = document.querySelector(".event-item.today-next");
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+    const highlight = document.querySelector(".event-card.current-highlight");
+    if (highlight) {
+      highlight.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
   };
 
-  function applyRoleUI() {
-    document.body.className = `role-${state.role}`;
-    document.getElementById("btnRoleVisitor").classList.toggle("active", state.role === "visitor");
-    document.getElementById("btnRoleParent").classList.toggle("active", state.role === "parent");
-    document.getElementById("btnRoleTeacher").classList.toggle("active", state.role === "teacher");
+  function applyModeAndReturnToCalendar() {
+    document.body.className = `role-${appState.mode}`;
+    document.getElementById("roleVisitorBtn").classList.toggle("active", appState.mode === "visitor");
+    document.getElementById("roleParentBtn").classList.toggle("active", appState.mode === "parent");
+    document.getElementById("roleTeacherBtn").classList.toggle("active", appState.mode === "teacher");
 
-    const roleLabel = document.getElementById("roleLabel");
-    if (state.role === "teacher") {
-      roleLabel.textContent = "Mode : Enseignant";
-    } else if (state.role === "parent") {
-      const who = state.loggedStudent ? ` (${formatStudentDisplayName(state.loggedStudent)})` : "";
-      roleLabel.textContent = `Mode : Élève / Parents${who}`;
+    const roleText = document.getElementById("activeRoleText");
+    if (appState.mode === "teacher") {
+      roleText.textContent = "Mode actif : Enseignant";
+    } else if (appState.mode === "parent") {
+      const tag = appState.currentStudent ? ` (${getDisplayNameForCall(appState.currentStudent)})` : "";
+      roleText.textContent = `Mode actif : Élève / Parents${tag}`;
     } else {
-      roleLabel.textContent = "Mode : Visiteur";
+      roleText.textContent = "Mode actif : Visiteur";
     }
 
-    document.getElementById("parentPrivacyNotice").style.display = state.role === "parent" ? "block" : "none";
+    document.getElementById("parentMaskNote").style.display = appState.mode === "parent" ? "block" : "none";
 
-    // À chaque connexion / changement de rôle : arrivée directe sur le calendrier à la date du moment
-    jumpToTodayCalendar();
+    // À chaque connexion / changement de mode : retour sur le calendrier à la date du moment
+    goToCurrentCalendarDate();
     renderAttendance();
     renderStudents();
   }
 
-  window.switchToVisitor = function() {
-    state.role = "visitor";
-    state.loggedStudent = null;
-    applyRoleUI();
+  window.setVisitorMode = function() {
+    appState.mode = "visitor";
+    appState.currentStudent = null;
+    applyModeAndReturnToCalendar();
   };
 
-  window.openParentModal = function() {
-    document.getElementById("parentError").style.display = "none";
+  window.openParentLogin = function() {
+    document.getElementById("parentErrorMsg").style.display = "none";
     document.getElementById("parentModal").classList.add("open");
   };
 
-  window.openTeacherModal = function() {
-    document.getElementById("teacherError").style.display = "none";
-    document.getElementById("teacherPwd").value = "";
+  window.openTeacherLogin = function() {
+    document.getElementById("teacherErrorMsg").style.display = "none";
+    document.getElementById("teacherPwdInput").value = "";
     document.getElementById("teacherModal").classList.add("open");
-    setTimeout(() => document.getElementById("teacherPwd").focus(), 50);
+    setTimeout(() => document.getElementById("teacherPwdInput").focus(), 40);
   };
 
-  window.closeModals = function() {
+  window.closeAllModals = function() {
     document.getElementById("parentModal").classList.remove("open");
     document.getElementById("teacherModal").classList.remove("open");
   };
 
-  window.loginParent = function() {
-    const lastInput = normalizeText(document.getElementById("parentLastName").value);
-    const dobInput = normalizeDob(document.getElementById("parentDob").value);
-    const errEl = document.getElementById("parentError");
+  window.submitParentLogin = function() {
+    const nameQuery = normStr(document.getElementById("parentNameInput").value);
+    const dobQuery = normalizeBirthDate(document.getElementById("parentDobInput").value);
+    const err = document.getElementById("parentErrorMsg");
 
-    if (!lastInput || !dobInput) {
-      errEl.textContent = "Veuillez renseigner le nom et la date de naissance (jj/mm/aaaa).";
-      errEl.style.display = "block";
+    if (!nameQuery || !dobQuery) {
+      err.textContent = "Veuillez indiquer le nom et la date de naissance (jj/mm/aaaa).";
+      err.style.display = "block";
       return;
     }
 
-    const found = state.students.find(st => {
-      const stLast = normalizeText(st.lastName);
-      const stFull = normalizeText(`${st.lastName} ${st.firstName}`);
-      const stDob = normalizeDob(st.dob);
-      return (stLast === lastInput || stFull.startsWith(lastInput)) && stDob === dobInput;
+    const match = appState.students.find(st => {
+      const stLast = normStr(st.lastName);
+      const stFull = normStr(getCombinedName(st));
+      const stDob = normalizeBirthDate(st.dob);
+      return (stLast === nameQuery || stFull.startsWith(nameQuery)) && stDob === dobQuery;
     });
 
-    if (!found) {
-      errEl.textContent = "Élève introuvable. Vérifiez l'orthographe du nom et la date au format jj/mm/aaaa.";
-      errEl.style.display = "block";
+    if (!match) {
+      err.textContent = "Aucun élève trouvé avec ce nom et cette date de naissance (jj/mm/aaaa).";
+      err.style.display = "block";
       return;
     }
 
-    state.role = "parent";
-    state.loggedStudent = found;
-    closeModals();
-    applyRoleUI();
+    appState.mode = "parent";
+    appState.currentStudent = match;
+    closeAllModals();
+    applyModeAndReturnToCalendar();
   };
 
-  window.loginTeacher = function() {
-    const pwd = document.getElementById("teacherPwd").value.trim();
-    const errEl = document.getElementById("teacherError");
-    if (pwd.toLowerCase() !== "cb16") {
-      errEl.textContent = "Mot de passe incorrect.";
-      errEl.style.display = "block";
+  window.submitTeacherLogin = function() {
+    const pwd = document.getElementById("teacherPwdInput").value.trim();
+    const err = document.getElementById("teacherErrorMsg");
+    if (pwd !== "cb16") {
+      err.textContent = "Mot de passe incorrect.";
+      err.style.display = "block";
       return;
     }
-    state.role = "teacher";
-    state.loggedStudent = null;
-    closeModals();
-    applyRoleUI();
+    appState.mode = "teacher";
+    appState.currentStudent = null;
+    closeAllModals();
+    applyModeAndReturnToCalendar();
   };
 
-  function populateMonthFilter(keepSelection) {
-    const select = document.getElementById("monthFilter");
-    const prev = select.value;
-    const months = new Set([getCurrentMonthISO()]);
-    state.events.forEach(ev => {
+  function buildMonthOptions(keepValue) {
+    const sel = document.getElementById("monthSelect");
+    const prev = sel.value;
+    const months = new Set([currentMonthISO()]);
+    appState.events.forEach(ev => {
       if (ev.date && ev.date.length >= 7) months.add(ev.date.slice(0, 7));
     });
 
     const sorted = Array.from(months).sort();
-    select.innerHTML = `<option value="ALL">Toutes les dates</option>` + sorted.map(m => {
+    sel.innerHTML = `<option value="ALL">Toutes les dates</option>` + sorted.map(m => {
       const [y, mo] = m.split("-");
       const label = new Date(Number(y), Number(mo) - 1, 1).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
       return `<option value="${m}">${label.charAt(0).toUpperCase() + label.slice(1)}</option>`;
     }).join("");
 
-    if (keepSelection && prev) {
-      select.value = prev;
+    if (keepValue && prev) {
+      sel.value = prev;
     } else {
-      select.value = getCurrentMonthISO();
+      sel.value = currentMonthISO();
     }
   }
 
   window.renderEvents = function() {
-    const container = document.getElementById("eventsContainer");
-    const filter = document.getElementById("monthFilter").value;
-    const today = getTodayISO();
+    const box = document.getElementById("eventsList");
+    const filter = document.getElementById("monthSelect").value;
+    const today = todayISO();
 
-    const sorted = [...state.events].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+    const sorted = [...appState.events].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
     const filtered = filter === "ALL" ? sorted : sorted.filter(ev => (ev.date || "").startsWith(filter));
 
-    if (filtered.length === 0) {
-      container.innerHTML = `<p class="clean-hint">Aucune séance programmée sur cette période.</p>`;
+    if (!filtered.length) {
+      box.innerHTML = `<p class="hint">Aucune séance sur cette période.</p>`;
       return;
     }
 
-    const nextUpcoming = sorted.find(ev => (ev.date || "") >= today);
+    const upcoming = sorted.find(ev => (ev.date || "") >= today);
 
-    container.innerHTML = filtered.map(ev => {
-      const isHighlight = nextUpcoming && ev.id === nextUpcoming.id;
-      const regMap = state.registrations[ev.id] || {};
-      const isRegistered = state.loggedStudent && regMap[state.loggedStudent.id];
+    box.innerHTML = filtered.map(ev => {
+      const isNowOrNext = upcoming && ev.id === upcoming.id;
+      const isToday = ev.date === today;
+      const isReg = !!(appState.currentStudent && appState.registrations[ev.id] && appState.registrations[ev.id][appState.currentStudent.id]);
 
-      let actionHtml = "";
-      if (state.role === "parent" && state.loggedStudent) {
-        actionHtml = `
-          <button class="btn ${isRegistered ? "btn-success" : "btn-primary"}" onclick="toggleRegistration('${ev.id}')">
-            ${isRegistered ? "✅ Inscrit" : "✋ M'inscrire"}
+      let rightHtml = "";
+      if (appState.mode === "parent" && appState.currentStudent) {
+        rightHtml = `
+          <button class="btn ${isReg ? "btn-success" : "btn-primary"}" onclick="toggleEventReg('${ev.id}')">
+            ${isReg ? "✅ Inscrit" : "✋ S'inscrire"}
           </button>`;
-      } else if (state.role === "teacher") {
-        actionHtml = `
-          <div class="toolbar" style="margin:0;">
-            <button class="btn" onclick="openAttendanceForEvent('${ev.id}')">📋 Appel</button>
-            <button class="btn btn-danger" onclick="deleteEvent('${ev.id}')">🗑️</button>
+      } else if (appState.mode === "teacher") {
+        rightHtml = `
+          <div class="controls" style="margin:0;">
+            <button class="btn" onclick="openCallForEvent('${ev.id}')">📋 Appel</button>
+            <button class="btn btn-danger" onclick="removeEvent('${ev.id}')">🗑️</button>
           </div>`;
       }
 
       return `
-        <div class="event-item ${isHighlight ? "today-next" : ""}">
+        <div class="event-card ${isNowOrNext ? "current-highlight" : ""}">
           <div>
             <div>
-              <span class="tag">${formatDateFR(ev.date)}</span>
-              ${isHighlight ? `<span class="tag tag-today">Prochaine séance</span>` : ""}
+              <span class="pill">${toFrenchDate(ev.date)}</span>
+              ${isToday ? `<span class="pill pill-now">Aujourd'hui</span>` : (isNowOrNext ? `<span class="pill pill-now">Prochaine séance</span>` : "")}
               <strong>${ev.title || "Séance AS"}</strong>
             </div>
-            ${ev.place ? `<div class="event-meta">📍 ${ev.place}</div>` : ""}
+            ${ev.location ? `<div class="event-sub">📍 ${ev.location}</div>` : ""}
           </div>
-          <div>${actionHtml}</div>
+          <div>${rightHtml}</div>
         </div>
       `;
     }).join("");
   };
 
   window.addEvent = async function() {
-    const date = document.getElementById("evDate").value;
-    const title = document.getElementById("evTitle").value.trim();
-    const place = document.getElementById("evPlace").value.trim();
+    const date = document.getElementById("newEventDate").value;
+    const title = document.getElementById("newEventTitle").value.trim();
+    const location = document.getElementById("newEventLocation").value.trim();
     if (!date || !title) return;
 
-    state.events.push({
+    appState.events.push({
       id: "ev_" + Date.now(),
       date,
       title,
-      place
+      location
     });
-    document.getElementById("evTitle").value = "";
-    document.getElementById("evPlace").value = "";
-    populateMonthFilter(true);
-    populateAttendanceEventSelect();
+    document.getElementById("newEventTitle").value = "";
+    document.getElementById("newEventLocation").value = "";
+    buildMonthOptions(true);
+    buildAttendanceEventSelect();
     renderEvents();
-    await saveData();
+    updateBadges();
+    await persistAll();
   };
 
-  window.deleteEvent = async function(evId) {
-    state.events = state.events.filter(e => e.id !== evId);
-    delete state.attendance[evId];
-    delete state.registrations[evId];
-    populateMonthFilter(true);
-    populateAttendanceEventSelect();
+  window.removeEvent = async function(evId) {
+    appState.events = appState.events.filter(e => e.id !== evId);
+    delete appState.attendance[evId];
+    delete appState.registrations[evId];
+    buildMonthOptions(true);
+    buildAttendanceEventSelect();
     renderEvents();
-    await saveData();
+    updateBadges();
+    await persistAll();
   };
 
-  window.toggleRegistration = async function(evId) {
-    if (!state.loggedStudent) return;
-    if (!state.registrations[evId]) state.registrations[evId] = {};
-    const sid = state.loggedStudent.id;
-    state.registrations[evId][sid] = !state.registrations[evId][sid];
+  window.toggleEventReg = async function(evId) {
+    if (!appState.currentStudent) return;
+    if (!appState.registrations[evId]) appState.registrations[evId] = {};
+    const sid = appState.currentStudent.id;
+    appState.registrations[evId][sid] = !appState.registrations[evId][sid];
     renderEvents();
-    await saveData();
+    await persistAll();
   };
 
-  window.openAttendanceForEvent = function(evId) {
-    populateAttendanceEventSelect();
+  window.openCallForEvent = function(evId) {
+    buildAttendanceEventSelect();
     document.getElementById("attEventSelect").value = evId;
-    showTab("attendance");
+    switchTab("attendance");
     renderAttendance();
   };
 
-  function populateAttendanceEventSelect() {
+  function buildAttendanceEventSelect() {
     const sel = document.getElementById("attEventSelect");
     const prev = sel.value;
-    const today = getTodayISO();
-    const sorted = [...state.events].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+    const today = todayISO();
+    const sorted = [...appState.events].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
 
-    if (sorted.length === 0) {
+    if (!sorted.length) {
       sel.innerHTML = `<option value="">Aucune séance</option>`;
       return;
     }
 
-    sel.innerHTML = sorted.map(ev => `<option value="${ev.id}">${formatDateFR(ev.date)} — ${ev.title}</option>`).join("");
+    sel.innerHTML = sorted.map(ev => `<option value="${ev.id}">${toFrenchDate(ev.date)} — ${ev.title}</option>`).join("");
     if (prev && sorted.some(e => e.id === prev)) {
       sel.value = prev;
     } else {
@@ -920,127 +966,124 @@
     }
   }
 
-  function populateClassFilter() {
-    const sel = document.getElementById("attClassFilter");
+  function buildClassOptions() {
+    const sel = document.getElementById("attClassSelect");
     const prev = sel.value;
-    const classes = Array.from(new Set(state.students.map(s => s.className).filter(Boolean))).sort();
+    const classes = Array.from(new Set(appState.students.map(s => s.className).filter(Boolean))).sort();
     sel.innerHTML = `<option value="">Toutes les classes</option>` + classes.map(c => `<option value="${c}">${c}</option>`).join("");
     if (prev) sel.value = prev;
   }
 
   window.renderAttendance = function() {
-    const tbody = document.getElementById("attendanceBody");
+    const tbody = document.getElementById("attendanceTableBody");
     const evId = document.getElementById("attEventSelect").value;
-    const query = normalizeText(document.getElementById("attSearch").value);
-    const classFilter = document.getElementById("attClassFilter").value;
-    const evAtt = (evId && state.attendance[evId]) ? state.attendance[evId] : {};
+    const q = normStr(document.getElementById("attSearchInput").value);
+    const cls = document.getElementById("attClassSelect").value;
+    const evAtt = (evId && appState.attendance[evId]) ? appState.attendance[evId] : {};
 
-    const list = state.students
+    const rows = appState.students
       .filter(st => {
-        if (classFilter && st.className !== classFilter) return false;
-        if (!query) return true;
-        const display = normalizeText(formatStudentDisplayName(st));
-        return display.includes(query) || normalizeText(st.className).includes(query);
+        if (cls && st.className !== cls) return false;
+        if (!q) return true;
+        return normStr(getDisplayNameForCall(st)).includes(q) || normStr(st.className).includes(q);
       })
-      .sort((a, b) => (a.lastName || "").localeCompare(b.lastName || ""));
+      .sort((a, b) => getCombinedName(a).localeCompare(getCombinedName(b)));
 
-    if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="3" style="color:var(--muted);">Aucun élève à afficher.</td></tr>`;
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="3" class="hint">Aucun élève à afficher.</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = list.map(st => {
+    tbody.innerHTML = rows.map(st => {
       const status = evAtt[st.id] || "";
-      const displayName = formatStudentDisplayName(st);
+      const labelName = getDisplayNameForCall(st);
 
-      let controlHtml = "";
-      if (state.role === "teacher" && evId) {
-        controlHtml = `
-          <div class="att-actions">
-            <button class="att-btn present ${status === "present" ? "active" : ""}" onclick="setAttendance('${evId}', '${st.id}', 'present')">Présent</button>
-            <button class="att-btn absent ${status === "absent" ? "active" : ""}" onclick="setAttendance('${evId}', '${st.id}', 'absent')">Absent</button>
-          </div>
-        `;
+      let control = "";
+      if (appState.mode === "teacher" && evId) {
+        control = `
+          <div class="att-btns">
+            <button class="att-btn present ${status === "present" ? "active" : ""}" onclick="markAttendance('${evId}', '${st.id}', 'present')">Présent</button>
+            <button class="att-btn absent ${status === "absent" ? "active" : ""}" onclick="markAttendance('${evId}', '${st.id}', 'absent')">Absent</button>
+          </div>`;
+      } else if (status === "present") {
+        control = `<span class="badge-status st-present">Présent</span>`;
+      } else if (status === "absent") {
+        control = `<span class="badge-status st-absent">Absent</span>`;
       } else {
-        if (status === "present") {
-          controlHtml = `<span class="status-pill pill-present">Présent</span>`;
-        } else if (status === "absent") {
-          controlHtml = `<span class="status-pill pill-absent">Absent</span>`;
-        } else {
-          controlHtml = `<span class="status-pill pill-none">Non pointé</span>`;
-        }
+        control = `<span class="badge-status st-none">Non pointé</span>`;
       }
 
       return `
         <tr>
-          <td><strong>${displayName}</strong></td>
+          <td><strong>${labelName}</strong></td>
           <td>${st.className || "-"}</td>
-          <td>${controlHtml}</td>
-        </tr>
-      `;
+          <td>${control}</td>
+        </tr>`;
     }).join("");
   };
 
-  window.setAttendance = async function(evId, studentId, value) {
-    if (state.role !== "teacher") return;
-    if (!state.attendance[evId]) state.attendance[evId] = {};
-    state.attendance[evId][studentId] = state.attendance[evId][studentId] === value ? "" : value;
+  window.markAttendance = async function(evId, studentId, value) {
+    if (appState.mode !== "teacher") return;
+    if (!appState.attendance[evId]) appState.attendance[evId] = {};
+    appState.attendance[evId][studentId] = appState.attendance[evId][studentId] === value ? "" : value;
     renderAttendance();
-    await saveData();
+    await persistAll();
   };
 
   window.renderStudents = function() {
-    const tbody = document.getElementById("studentsBody");
+    const tbody = document.getElementById("studentsTableBody");
     if (!tbody) return;
-    const sorted = [...state.students].sort((a, b) => (a.lastName || "").localeCompare(b.lastName || ""));
+    const sorted = [...appState.students].sort((a, b) => getCombinedName(a).localeCompare(getCombinedName(b)));
     tbody.innerHTML = sorted.map(st => `
       <tr>
-        <td><strong>${(st.lastName || "").toUpperCase()}</strong> ${st.firstName || ""}</td>
+        <td><strong>${getCombinedName(st)}</strong></td>
         <td>${st.className || "-"}</td>
         <td>${st.dob || "-"}</td>
-        <td><button class="btn btn-danger" onclick="removeStudent('${st.id}')">Supprimer</button></td>
+        <td><button class="btn btn-danger" onclick="deleteStudent('${st.id}')">Supprimer</button></td>
       </tr>
     `).join("");
   };
 
-  window.removeStudent = async function(id) {
-    state.students = state.students.filter(s => s.id !== id);
-    populateClassFilter();
+  window.deleteStudent = async function(id) {
+    appState.students = appState.students.filter(s => s.id !== id);
+    buildClassOptions();
     renderStudents();
     renderAttendance();
-    await saveData();
+    updateBadges();
+    await persistAll();
   };
 
-  window.addStudentManual = async function() {
-    const lastName = prompt("Nom de famille :");
+  window.addStudentPrompt = async function() {
+    const lastName = prompt("Nom de l'élève :");
     if (!lastName) return;
-    const firstName = prompt("Prénom :") || "";
-    const className = prompt("Classe (ex: 5A) :") || "";
-    const dob = normalizeDob(prompt("Date de naissance (jj/mm/aaaa) :") || "");
-    state.students.push({
+    const firstName = prompt("Prénom de l'élève :") || "";
+    const className = prompt("Classe :") || "";
+    const dob = normalizeBirthDate(prompt("Date de naissance (jj/mm/aaaa) :") || "");
+    appState.students.push({
       id: "st_" + Date.now(),
       lastName: lastName.trim().toUpperCase(),
       firstName: firstName.trim(),
       className: className.trim(),
       dob
     });
-    populateClassFilter();
+    buildClassOptions();
     renderStudents();
     renderAttendance();
-    await saveData();
+    updateBadges();
+    await persistAll();
   };
 
-  window.handleExcelImport = function(event) {
-    const file = event.target.files[0];
+  window.importExcel = function(e) {
+    const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = async (e) => {
-      const wb = XLSX.read(e.target.result, { type: "array" });
+    reader.onload = async (ev) => {
+      const wb = XLSX.read(ev.target.result, { type: "array" });
       const sheet = wb.Sheets[wb.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
       if (rows.length < 2) return;
 
-      const header = rows[0].map(h => normalizeText(h));
+      const header = rows[0].map(h => normStr(h));
       let idxLast = header.findIndex(h => h.includes("NOM") && !h.includes("PRENOM"));
       let idxFirst = header.findIndex(h => h.includes("PRENOM"));
       let idxClass = header.findIndex(h => h.includes("CLASSE") || h.includes("DIV"));
@@ -1049,55 +1092,79 @@
       if (idxLast === -1) idxLast = 0;
       if (idxFirst === -1) idxFirst = 1;
       if (idxClass === -1) idxClass = 2;
-      if (idxDob === -1) idxDob = 3; // Colonne D par défaut
+      if (idxDob === -1) idxDob = 3; // Colonne D
 
-      const imported = [];
+      const list = [];
       for (let i = 1; i < rows.length; i++) {
         const r = rows[i];
         const lastName = String(r[idxLast] || "").trim().toUpperCase();
         const firstName = String(r[idxFirst] || "").trim();
         if (!lastName && !firstName) continue;
-        imported.push({
+        list.push({
           id: "st_" + i + "_" + Date.now(),
           lastName,
           firstName,
           className: String(r[idxClass] || "").trim(),
-          dob: normalizeDob(r[idxDob])
+          dob: normalizeBirthDate(r[idxDob])
         });
       }
 
-      if (imported.length > 0) {
-        state.students = imported;
-        populateClassFilter();
+      if (list.length) {
+        appState.students = list;
+        buildClassOptions();
         renderStudents();
         renderAttendance();
-        await saveData();
-        alert(`${imported.length} élève(s) importé(s) et synchronisé(s).`);
+        updateBadges();
+        await persistAll();
+        alert(`${list.length} élève(s) importé(s).`);
       }
     };
     reader.readAsArrayBuffer(file);
   };
 
-  function refreshAll(resetToToday = true) {
-    if (state.logo) {
-      const img = document.getElementById("appLogo");
-      img.src = state.logo;
+  window.uploadLogo = function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      appState.logo = ev.target.result;
+      renderAll(true);
+      await persistAll();
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.exportStandaloneHTML = function() {
+    const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "index.html";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  function renderAll(resetMonth = true) {
+    if (appState.logo) {
+      const img = document.getElementById("logoImg");
+      img.src = appState.logo;
       img.style.display = "block";
     }
-    populateMonthFilter(!resetToToday);
-    populateAttendanceEventSelect();
-    populateClassFilter();
+    buildMonthOptions(!resetMonth);
+    buildAttendanceEventSelect();
+    buildClassOptions();
     renderEvents();
     renderAttendance();
     renderStudents();
+    updateBadges();
   }
 
-  // Initialisation au démarrage
-  document.getElementById("evDate").value = getTodayISO();
-  loadLocal();
-  refreshAll(true);
-  applyRoleUI();
-  startSync();
+  document.getElementById("newEventDate").value = todayISO();
+  loadFromStorage();
+  renderAll(true);
+  applyModeAndReturnToCalendar();
+  listenFirestore();
 </script>
 </body>
 </html>
