@@ -496,8 +496,8 @@
     <span id="syncBadge" class="sync-badge">🔄 Connexion...</span>
     <span id="roleBadge" class="mode-badge">👁️ Visiteur</span>
     <button class="btn btn-glass btn-sm" onclick="triggerInstallShortcut()">📲 Raccourci écran d'accueil</button>
-    <button id="parentLoginBtn" class="btn btn-glass btn-sm" onclick="openParentLoginModal()">👨‍👩‍👧 Parents</button>
-    <button id="parentLogoutBtn" class="btn btn-glass btn-sm parent-only" onclick="logoutParent()">Quitter Parents</button>
+    <button id="parentLoginBtn" class="btn btn-glass btn-sm" onclick="openParentLoginModal()">👨‍👩‍👧 Élèves/Parents</button>
+    <button id="parentLogoutBtn" class="btn btn-glass btn-sm parent-only" onclick="logoutParent()">Quitter Élèves/Parents</button>
     <button class="btn btn-glass btn-sm teacher-only" onclick="exportBackup()">💾 Sauvegarder</button>
     <button class="btn btn-glass btn-sm teacher-only" onclick="document.getElementById('backupInput').click()">📂 Restaurer</button>
     <input type="file" id="backupInput" accept=".json" style="display:none;" onchange="importBackup(event)">
@@ -549,7 +549,7 @@
     <div id="eventsList"></div>
   </section>
 
-  <!-- SECTION APPEL (PARENTS & ENSEIGNANT) -->
+  <!-- SECTION APPEL (ÉLÈVES/PARENTS & ENSEIGNANT) -->
   <section id="appel" class="section">
     <div class="card">
       <div class="toolbar">
@@ -613,10 +613,10 @@
   </section>
 </main>
 
-<!-- MODAL CONNEXION PARENTS (FORMAT jj/mm/aaaa) -->
+<!-- MODAL CONNEXION ÉLÈVES/PARENTS (FORMAT jj/mm/aaaa) -->
 <div id="parentLoginModal" class="modal-backdrop">
   <div class="modal-card">
-    <h3>👨‍👩‍👧 Connexion Parents</h3>
+    <h3>👨‍👩‍👧 Connexion Élèves/Parents</h3>
     <p style="font-size:0.84rem; color:var(--muted);">Saisissez le nom de l'élève et sa date de naissance au format <strong>jj/mm/aaaa</strong>.</p>
     <div class="form-group">
       <label for="parentNomInput">Nom de l'élève</label>
@@ -986,7 +986,8 @@
   }
 
   function getTodayIso() {
-    return new Date().toISOString().split('T')[0];
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
   function applyDataState(raw) {
@@ -1091,6 +1092,12 @@
     }
   }
 
+  function goToTodayEventOnLogin() {
+    switchTab('calendrier', document.getElementById('tabCalBtn'));
+    renderEvents();
+    setTimeout(scrollToNextSession, 80);
+  }
+
   function init() {
     setupPwaManifest();
     populateDobSelects();
@@ -1116,7 +1123,7 @@
     return '🏅';
   }
 
-  // CONNEXION PARENTS (NOM + DATE jj/mm/aaaa)
+  // CONNEXION ÉLÈVES/PARENTS (NOM + DATE jj/mm/aaaa)
   function openParentLoginModal() {
     document.getElementById('parentLoginError').style.display = 'none';
     document.getElementById('parentNomInput').value = '';
@@ -1188,14 +1195,13 @@
 
     document.body.classList.remove('teacher-mode');
     document.body.classList.add('parent-mode');
-    document.getElementById('roleBadge').textContent = `👨‍👩‍👧 Parent (${found.nom.slice(0, 3)} ${found.prenom})`;
+    document.getElementById('roleBadge').textContent = `👨‍👩‍👧 Élèves/Parents (${found.nom.slice(0, 3)} ${found.prenom})`;
     document.getElementById('parentLoginBtn').style.display = 'none';
     document.getElementById('loginBtn').style.display = 'inline-flex';
 
     closeParentLoginModal();
-    renderEvents();
     renderAppel();
-    switchTab('appel', document.getElementById('tabAppBtn'));
+    goToTodayEventOnLogin();
   }
 
   function logoutParent() {
@@ -1203,14 +1209,10 @@
     parentStudent = null;
     parentShowAllCal = false;
     document.body.classList.remove('parent-mode');
-    const appSec = document.getElementById('appel');
-    if (appSec && appSec.classList.contains('active')) {
-      switchTab('calendrier', document.getElementById('tabCalBtn'));
-    }
     document.getElementById('roleBadge').textContent = '👁️ Visiteur';
     document.getElementById('parentLoginBtn').style.display = 'inline-flex';
-    renderEvents();
     renderAppel();
+    goToTodayEventOnLogin();
   }
 
   // ROLES ENSEIGNANT
@@ -1237,9 +1239,9 @@
       document.getElementById('loginBtn').style.display = 'none';
       document.getElementById('parentLoginBtn').style.display = 'inline-flex';
       closeLoginModal();
-      renderEvents();
       renderAppel();
       renderStats();
+      goToTodayEventOnLogin();
     } else {
       document.getElementById('pwdError').style.display = 'block';
     }
@@ -1248,14 +1250,10 @@
   function logoutTeacher() {
     isTeacher = false;
     document.body.classList.remove('teacher-mode');
-    const activeSec = document.querySelector('.section.active');
-    if (activeSec && activeSec.id !== 'calendrier') {
-      switchTab('calendrier', document.getElementById('tabCalBtn'));
-    }
     document.getElementById('roleBadge').textContent = '👁️ Visiteur';
     document.getElementById('loginBtn').style.display = 'inline-flex';
-    renderEvents();
     renderAppel();
+    goToTodayEventOnLogin();
   }
 
   function switchTab(tabId, btn) {
@@ -1595,7 +1593,7 @@
         : '';
       banner.style.display = 'flex';
       banner.className = 'active-filter-banner info-mode';
-      banner.innerHTML = `<span>👨‍👩‍👧 Présents et absents pointés (${displayedList.length})${childBadge}</span>`;
+      banner.innerHTML = `<span>👨‍👩‍👧 Élèves/Parents — Présents et absents pointés (${displayedList.length})${childBadge}</span>`;
     } else {
       banner.style.display = 'none';
     }
@@ -1628,15 +1626,14 @@
 
       return `<tr style="${isOwnChild ? 'background:#eff6ff;' : ''}">
         <td>${identityHtml}</td>
-        <td>${escapeHtml(s.prenom)}</td>
         <td><span class="badge-cat">${escapeHtml(s.categorie)}</span></td>
         <td>${actionCell}</td>
       </tr>`;
     }).join('');
 
-    const nameHeader = isParent ? 'Nom (3 1ères lettres)' : 'Nom';
+    const nameHeader = isParent ? 'Nom (3 1ères lettres) & Prénom' : 'Nom & Prénom';
     container.innerHTML = `<table>
-      <thead><tr><th>${nameHeader}</th><th>Prénom</th><th>Catégorie</th><th>Présence</th></tr></thead>
+      <thead><tr><th>${nameHeader}</th><th>Catégorie</th><th>Présence</th></tr></thead>
       <tbody>${rowsHtml}</tbody>
     </table>`;
   }
@@ -1665,7 +1662,7 @@
     XLSX.writeFile(wb, `Appel_AS_Claude_Boucher_${date}.xlsx`);
   }
 
-  // INSCRIPTIONS AUX EVENEMENTS (PARENTS -> VISIBLE ENSEIGNANT)
+  // INSCRIPTIONS AUX EVENEMENTS (ÉLÈVES/PARENTS -> VISIBLE ENSEIGNANT)
   async function toggleEventRegistration(eventId) {
     if (!isParent || !parentStudent) return;
     const key = String(eventId);
@@ -1819,6 +1816,8 @@
   function getMomentSessionIndex(sortedEvents) {
     if (!sortedEvents.length) return -1;
     const today = getTodayIso();
+    const todayIdx = sortedEvents.findIndex(e => e.date === today);
+    if (todayIdx !== -1) return todayIdx;
     const idx = sortedEvents.findIndex(e => e.date >= today);
     return idx !== -1 ? idx : sortedEvents.length - 1;
   }
@@ -1863,7 +1862,7 @@
     if (infoBanner) {
       if (isParent && !parentShowAllCal) {
         infoBanner.style.display = 'flex';
-        infoBanner.innerHTML = `<span>📅 Vue parents : 2 dernières dates, date du moment et 5 suivantes (${listToRender.length} séance(s)).</span>`;
+        infoBanner.innerHTML = `<span>📅 Vue Élèves/Parents : 2 dernières dates, date du moment et 5 suivantes (${listToRender.length} séance(s)).</span>`;
       } else {
         infoBanner.style.display = 'none';
       }
@@ -2008,3 +2007,4 @@
 </script>
 </body>
 </html>
+```[cite: 1]
