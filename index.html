@@ -537,9 +537,10 @@
     <div class="legend-box">
       <div style="display:flex; align-items:center; gap:8px;">
         <span class="legend-swatch"></span>
-        <span><strong>Gris :</strong> hors collège (sur autorisation parentale) — 4 dernières dates affichées.</span>
+        <span><strong>Gris :</strong> hors collège (sur autorisation parentale) — 4 dernières dates, date du moment et suite du calendrier.</span>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button id="toggleAllCalBtn" class="btn btn-outline btn-sm parent-only" onclick="toggleParentFullCalendar()">Tout afficher</button>
         <button class="btn btn-outline btn-sm" onclick="scrollToNextSession()">🎯 Prochaine séance</button>
       </div>
     </div>
@@ -759,7 +760,7 @@
   const portalDocRef = doc(db, "as_portal", "main_v1");
 
   const STORAGE_KEY = 'as_claude_boucher_data_v1';
-  const TEACHER_CODE = 'CB16';
+  const TEACHER_CODE = 'cb16';
 
   const FR_MONTHS = {
     janvier: '01', fevrier: '02', mars: '03', avril: '04', mai: '05', juin: '06',
@@ -770,6 +771,7 @@
   let isTeacher = false;
   let isParent = false;
   let parentStudent = null;
+  let parentShowAllCal = false;
   let statusFilter = 'ALL';
   let tempConvocData = '';
   let tempConvocName = '';
@@ -1189,6 +1191,7 @@
     isTeacher = false;
     isParent = true;
     parentStudent = found;
+    parentShowAllCal = false;
 
     document.body.classList.remove('teacher-mode');
     document.body.classList.add('parent-mode');
@@ -1204,6 +1207,7 @@
   function logoutParent() {
     isParent = false;
     parentStudent = null;
+    parentShowAllCal = false;
     document.body.classList.remove('parent-mode');
     document.getElementById('roleBadge').textContent = '👁️ Visiteur';
     document.getElementById('parentLoginBtn').style.display = 'inline-flex';
@@ -1827,7 +1831,17 @@
   function getVisibleEvents() {
     const sorted = getSortedEvents();
     if (!sorted.length) return [];
-    return sorted.slice(-4);
+    if (isParent && parentShowAllCal) return sorted;
+    const momentIdx = getMomentSessionIndex(sorted);
+    const startIdx = Math.max(0, momentIdx - 4);
+    return sorted.slice(startIdx);
+  }
+
+  function toggleParentFullCalendar() {
+    parentShowAllCal = !parentShowAllCal;
+    const btn = document.getElementById('toggleAllCalBtn');
+    if (btn) btn.textContent = parentShowAllCal ? 'Vue réduite (4 av. + suite)' : 'Tout afficher';
+    renderEvents();
   }
 
   function scrollToNextSession() {
@@ -1844,9 +1858,9 @@
     const listToRender = getVisibleEvents();
 
     if (infoBanner) {
-      if (isParent) {
+      if (isParent && !parentShowAllCal) {
         infoBanner.style.display = 'flex';
-        infoBanner.innerHTML = `<span>📅 Vue Élèves/Parents : 4 dernières dates affichées (${listToRender.length} séance(s)).</span>`;
+        infoBanner.innerHTML = `<span>📅 Vue Élèves/Parents : 4 dernières dates, date du moment et reste du calendrier (${listToRender.length} séance(s)).</span>`;
       } else {
         infoBanner.style.display = 'none';
       }
@@ -1978,7 +1992,7 @@
     triggerInstallShortcut, closeInstallModal,
     openParentLoginModal, closeParentLoginModal, onDobTyping, syncDobTextFromSelects,
     checkParentLogin, logoutParent,
-    toggleEventRegistration,
+    toggleParentFullCalendar, toggleEventRegistration,
     openLoginModal, closeLoginModal, checkPassword, logoutTeacher, switchTab,
     triggerLogoUpload, handleLogoUpload, handleExcelUpload, setStatusFilter,
     setPresence, renderAppel, exportAppelExcel, renderStats, exportStatsExcel,
@@ -1991,20 +2005,3 @@
 </script>
 </body>
 </html>
-```[cite: 1]
-
-<Steps>
-  <Step subtitle="Dépôt GitHub" title="Remplacer index.html et valider le commit">
-    Ouvrez `index.html` sur votre dépôt GitHub, cliquez sur l'icône crayon (**Edit this file**), collez le code ci-dessus puis cliquez sur **Commit changes**[cite: 1].
-    *Verification:* Le dernier commit apparaît dans l'historique du dépôt et le déploiement GitHub Pages se termine sans erreur.
-  </Step>
-  <Step subtitle="Calendrier" title="Vérifier l'affichage des 4 dernières dates">
-    Rechargez la page sur votre navigateur ou téléphone et ouvrez l'onglet **Calendrier**[cite: 1].
-    *Verification:* Seules les 4 dernières séances de la liste triée s'affichent à l'écran.
-  </Step>
-</Steps>
-
-<ElicitationsGroup message="Si vous souhaitez ajuster cet affichage :">
-  <Elicitation label="4 prochaines dates" query="Je veux plutôt afficher les 4 prochaines dates à partir d'aujourd'hui au lieu des 4 dernières de la liste."/>
-  <Elicitation label="Uniquement Élèves/Parents" query="Je veux que la limite à 4 dates s'applique uniquement en mode Élèves/Parents et pas pour l'enseignant."/>
-</ElicitationsGroup>
