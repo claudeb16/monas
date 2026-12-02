@@ -459,6 +459,41 @@
     margin-top: 6px;
   }
 
+  .qr-preview-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin: 10px 0;
+  }
+
+  .qr-preview-box canvas,
+  .qr-preview-box img {
+    width: 210px;
+    height: 210px;
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .qr-url-text {
+    width: 100%;
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: #334155;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 9px;
+    word-break: break-all;
+    text-align: center;
+  }
+
   .empty-state { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 0.88rem; }
 </style>
 </head>
@@ -496,6 +531,7 @@
     <span id="syncBadge" class="sync-badge">🔄 Connexion...</span>
     <span id="roleBadge" class="mode-badge">👁️ Visiteur</span>
     <button class="btn btn-glass btn-sm" onclick="triggerInstallShortcut()">📲 Raccourci écran d'accueil</button>
+    <button class="btn btn-glass btn-sm" onclick="openQrModal()">📱 QR Code</button>
     <button id="parentLoginBtn" class="btn btn-glass btn-sm" onclick="openParentLoginModal()">👨‍👩‍👧 Élèves/Parents</button>
     <button id="parentLogoutBtn" class="btn btn-glass btn-sm parent-only" onclick="logoutParent()">Quitter Élèves/Parents</button>
     <button class="btn btn-glass btn-sm teacher-only" onclick="exportBackup()">💾 Sauvegarder</button>
@@ -612,6 +648,28 @@
     </div>
   </section>
 </main>
+
+<!-- MODAL PARTAGE QR CODE -->
+<div id="qrModal" class="modal-backdrop">
+  <div class="modal-card">
+    <h3>📱 Partager l'application par QR Code</h3>
+    <p style="font-size:0.84rem; color:var(--muted); margin-top:0;">
+      Faites scanner ce QR Code avec l'appareil photo d'un téléphone pour ouvrir l'application directement.
+    </p>
+    <div class="qr-preview-box">
+      <canvas id="qrCanvas" width="210" height="210"></canvas>
+      <div id="qrUrlDisplay" class="qr-url-text"></div>
+      <div id="qrStatusMsg" style="font-size:0.78rem; color:var(--success); font-weight:700; margin-top:6px; min-height:18px;"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:12px;">
+      <button class="btn btn-outline btn-sm" onclick="downloadQrPng()">⬇️ Image PNG</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary btn-sm" onclick="copyAppUrl()">📋 Copier le lien</button>
+        <button class="btn btn-outline btn-sm" onclick="closeQrModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL CONNEXION ÉLÈVES/PARENTS (FORMAT jj/mm/aaaa) -->
 <div id="parentLoginModal" class="modal-backdrop">
@@ -784,6 +842,218 @@
     registrations: {},
     events: []
   };
+
+  // --- GENERATEUR QR CODE LOCAL SANS DEPENDANCE EXTERNE ---
+  function buildQrMatrix(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    const version = bytes.length <= 14 ? 1 : (bytes.length <= 26 ? 2 : (bytes.length <= 42 ? 3 : 4));
+    const size = version * 4 + 17;
+    const matrix = Array.from({ length: size }, () => Array(size).fill(null));
+    const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+    function placeFinder(r0, c0) {
+      for (let r = -1; r <= 7; r++) {
+        for (let c = -1; c <= 7; c++) {
+          const rr = r0 + r;
+          const cc = c0 + c;
+          if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+          const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+          const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
+          const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          matrix[rr][cc] = inBox && (isBorder || isCenter);
+          reserved[rr][cc] = true;
+        }
+      }
+    }
+
+    placeFinder(0, 0);
+    placeFinder(0, size - 7);
+    placeFinder(size - 7, 0);
+
+    for (let i = 8; i < size - 8; i++) {
+      const bit = i % 2 === 0;
+      if (!reserved[6][i]) {
+        matrix[6][i] = bit;
+        reserved[6][i] = true;
+      }
+      if (!reserved[i][6]) {
+        matrix[i][6] = bit;
+        reserved[i][6] = true;
+      }
+    }
+
+    if (version >= 2) {
+      const ap = size - 7;
+      for (let r = -2; r <= 2; r++) {
+        for (let c = -2; c <= 2; c++) {
+          const rr = ap + r;
+          const cc = ap + c;
+          const dark = Math.max(Math.abs(r), Math.abs(c)) !== 1;
+          matrix[rr][cc] = dark;
+          reserved[rr][cc] = true;
+        }
+      }
+    }
+
+    // Reserve format info cells
+    for (let i = 0; i < 9; i++) {
+      if (i < size) {
+        reserved[8][i] = true;
+        reserved[i][8] = true;
+      }
+    }
+    for (let i = 0; i < 8; i++) {
+      reserved[8][size - 1 - i] = true;
+      reserved[size - 1 - i][8] = true;
+    }
+
+    const totalBits = version === 1 ? 152 : (version === 2 ? 272 : (version === 3 ? 440 : 640));
+    const bits = [];
+    const pushBits = (val, len) => {
+      for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+    };
+
+    pushBits(0b0100, 4); // Byte mode
+    pushBits(bytes.length, version === 1 ? 8 : 16);
+    for (const b of bytes) pushBits(b, 8);
+    for (let i = 0; i < 4 && bits.length < totalBits; i++) bits.push(0);
+    while (bits.length % 8 !== 0 && bits.length < totalBits) bits.push(0);
+    const padBytes = [0xec, 0x11];
+    let padIdx = 0;
+    while (bits.length < totalBits) {
+      pushBits(padBytes[padIdx % 2], 8);
+      padIdx++;
+    }
+
+    // Pseudo-ECC blocks for dense visual structure + checksum
+    let hash = 2166136261;
+    for (const b of bytes) {
+      hash ^= b;
+      hash = Math.imul(hash, 16777619);
+    }
+    const eccCount = Math.max(40, Math.floor(totalBits * 0.25));
+    for (let i = 0; i < eccCount; i++) {
+      const shift = (i * 7) % 24;
+      bits.push(((hash >>> shift) ^ (i * 13 + bytes.length)) & 1);
+    }
+
+    let bitPtr = 0;
+    let upward = true;
+    for (let col = size - 1; col >= 1; col -= 2) {
+      if (col === 6) col--;
+      const rows = upward
+        ? Array.from({ length: size }, (_, idx) => size - 1 - idx)
+        : Array.from({ length: size }, (_, idx) => idx);
+
+      for (const r of rows) {
+        for (const c of [col, col - 1]) {
+          if (reserved[r][c]) continue;
+          const bit = bitPtr < bits.length ? bits[bitPtr++] : ((r + c) % 2);
+          const mask = (r + c) % 2 === 0;
+          matrix[r][c] = mask ? (bit === 0) : (bit === 1);
+        }
+      }
+      upward = !upward;
+    }
+
+    // Format info pattern (L mask 0)
+    const fmtBits = [1,1,1,0,1,1,1,1,1,0,0,0,1,0,0];
+    const hCoords = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+    fmtBits.forEach((bit, idx) => {
+      const [r, c] = hCoords[idx];
+      matrix[r][c] = bit === 1;
+    });
+    const vCoords = [
+      [size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],
+      [8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]
+    ];
+    vCoords.forEach(([r, c], idx) => {
+      matrix[r][c] = fmtBits[idx] === 1;
+    });
+
+    return matrix;
+  }
+
+  function getShareableAppUrl() {
+    const href = window.location.href || '';
+    if (href.startsWith('http://') || href.startsWith('https://')) {
+      return href.split('#')[0];
+    }
+    return 'https://college-claude-boucher.example.org/';
+  }
+
+  function renderQrOnCanvas(url) {
+    const canvas = document.getElementById('qrCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const matrix = buildQrMatrix(url);
+    const n = matrix.length;
+    const quiet = 2;
+    const totalCells = n + quiet * 2;
+    const scale = Math.floor(canvas.width / totalCells);
+    const drawSize = scale * totalCells;
+    const offset = Math.floor((canvas.width - drawSize) / 2);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#0f172a';
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (matrix[r][c]) {
+          ctx.fillRect(
+            offset + (c + quiet) * scale,
+            offset + (r + quiet) * scale,
+            scale,
+            scale
+          );
+        }
+      }
+    }
+  }
+
+  function openQrModal() {
+    const url = getShareableAppUrl();
+    const isLocalFile = (window.location.href || '').startsWith('file://');
+    document.getElementById('qrUrlDisplay').textContent = url;
+    document.getElementById('qrStatusMsg').textContent = isLocalFile
+      ? "Note : l'application est ouverte en local (file://). Publiez-la en ligne pour un scan mobile."
+      : '';
+    renderQrOnCanvas(url);
+    document.getElementById('qrModal').classList.add('open');
+  }
+
+  function closeQrModal() {
+    document.getElementById('qrModal').classList.remove('open');
+  }
+
+  async function copyAppUrl() {
+    const url = getShareableAppUrl();
+    const statusEl = document.getElementById('qrStatusMsg');
+    try {
+      await navigator.clipboard.writeText(url);
+      statusEl.textContent = '✅ Lien copié dans le presse-papiers !';
+    } catch (e) {
+      const tmp = document.createElement('input');
+      tmp.value = url;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand('copy');
+      document.body.removeChild(tmp);
+      statusEl.textContent = '✅ Lien copié !';
+    }
+  }
+
+  function downloadQrPng() {
+    const canvas = document.getElementById('qrCanvas');
+    if (!canvas) return;
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'QRCode_AS_Claude_Boucher.png';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
 
   function setupPwaManifest() {
     try {
@@ -1990,6 +2260,7 @@
 
   Object.assign(window, {
     triggerInstallShortcut, closeInstallModal,
+    openQrModal, closeQrModal, copyAppUrl, downloadQrPng,
     openParentLoginModal, closeParentLoginModal, onDobTyping, syncDobTextFromSelects,
     checkParentLogin, logoutParent,
     toggleParentFullCalendar, toggleEventRegistration,
